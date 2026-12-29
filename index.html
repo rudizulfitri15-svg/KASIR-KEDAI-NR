@@ -278,15 +278,10 @@ function jelaskanError(code: string, message: string): string {
 }
 
 async function api(action: string, args: any) {
-  try {
-    const col = db.collection(args.collection);
-    if (action === 'records.list') { const snap = await col.get();
-      const records = snap.docs.map((d: any) => ({ id: d.id, value: d.data().value, created_at: d.data().created_at }));
-      onApiSuccess?.(); return { records, next_cursor: null }; }
-    if (action === 'records.create') { const ref = await col.add({ value: args.value, created_at: new Date().toISOString() });
-      onApiSuccess?.(); return { id: ref.id, value: args.value }; }
-    if (action === 'records.replace') { await col.doc(args.id).set({ value: args.value, created_at: new Date().toISOString() });
-      onApiSuccess?.(); return { id: args.id, value: args.value }; }
+  try { const col = db.collection(args.collection);
+    if (action === 'records.list') { const snap = await col.get(); const records = snap.docs.map((d: any) => ({ id: d.id, value: d.data().value, created_at: d.data().created_at })); onApiSuccess?.(); return { records, next_cursor: null }; }
+    if (action === 'records.create') { const ref = await col.add({ value: args.value, created_at: new Date().toISOString() }); onApiSuccess?.(); return { id: ref.id, value: args.value }; }
+    if (action === 'records.replace') { await col.doc(args.id).set({ value: args.value, created_at: new Date().toISOString() }); onApiSuccess?.(); return { id: args.id, value: args.value }; }
     if (action === 'records.delete') { await col.doc(args.id).delete(); onApiSuccess?.(); return { id: args.id }; }
     throw new Error('Aksi tidak dikenal: ' + action);
   } catch (e: any) { const err = new Error(e.message || String(e)) as ApiFailure; err.code = e.code || 'unavailable'; throw err; }
@@ -806,6 +801,58 @@ function App() {
     catch { showToast('Gagal menyalin struk.'); }
     document.body.removeChild(ta);
   };
+
+
+  const waStruk = (trx: TrxValue) => {
+    window.open('https://wa.me/?text=' + encodeURIComponent(strukText(trx, kedaiAlamat, kedaiHp)), '_blank');
+  };
+  const downloadStruk = (trx: TrxValue) => {
+    const lines = strukText(trx, kedaiAlamat, kedaiHp).split('\n');
+    const c = document.createElement('canvas'); c.width = 576; c.height = 90 + lines.length * 34;
+    const x = c.getContext('2d'); if (!x) return;
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#2b1a12'; x.textAlign = 'center';
+    lines.forEach((ln, i) => {
+      x.font = i === 0 ? 'bold 40px monospace' : ln.startsWith('TOTAL') ? 'bold 32px monospace' : '26px monospace';
+      x.fillText(ln, 288, 60 + i * 34);
+    });
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png'); a.download = 'struk-' + trx.number + '.png'; a.click();
+    showToast('Gambar struk diunduh. Bisa dikirim ke WhatsApp pelanggan.');
+  };
+  const cetakBluetooth = async (trx: TrxValue) => {
+    const nav: any = navigator;
+    if (!nav.bluetooth) { showToast('Bluetooth tidak didukung di browser ini. Pakai Chrome di Android/komputer.'); return; }
+    try {
+      showToast('Pilih printer thermal kamu…');
+      const device = await nav.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [0x18f0, 0xffe0, 0xff00, 0x1101, '000018f0-0000-1000-8000-00805f9b34fb'] });
+      const server = await device.gatt.connect();
+      let ch: any = null;
+      for (const svc of await server.getPrimaryServices()) {
+        for (const c of await svc.getCharacteristics()) {
+          if (c.properties.write || c.properties.writeWithoutResponse) { ch = c; break; }
+        }
+        if (ch) break;
+      }
+      if (!ch) throw new Error('Printer tidak menerima data cetak.');
+      const teks = '\x1b@\x1ba\x01' + strukText(trx, kedaiAlamat, kedaiHp) + '\n\n\n\x1dV\x00';
+      const bytes = new TextEncoder().encode(teks);
+      for (let i = 0; i < bytes.length; i += 100) {
+        const potong = bytes.slice(i, i + 100);
+        if (ch.properties.writeWithoutResponse) await ch.writeValueWithoutResponse(potong);
+        else await ch.writeValue(potong);
+      }
+      showToast('Struk terkirim ke printer.');
+    } catch (e: any) { showToast('Gagal cetak: ' + (e.message || e)); }
+  };
+  const tombolStruk = (trx: TrxValue) => (
+    <div className="mt-3 grid grid-cols-2 gap-2">
+      <button onClick={() => waStruk(trx)} className="rounded-2xl bg-[#25d366] py-3.5 font-black text-white active:scale-[0.98]">💬 Kirim WhatsApp</button>
+      <button onClick={() => downloadStruk(trx)} className="rounded-2xl border-2 border-[var(--line)] bg-white py-3.5 font-black active:scale-[0.98]">⬇ Gambar Struk</button>
+      <button onClick={() => cetakBluetooth(trx)} className="rounded-2xl bg-[var(--ink)] py-3.5 font-black text-white active:scale-[0.98]">🖨 Cetak Printer</button>
+      <button onClick={() => copyStruk(trx)} className="rounded-2xl border-2 border-[var(--line)] bg-white py-3.5 font-black active:scale-[0.98]">Salin Struk</button>
+    </div>
+  );
 
   /* kelola menu */
   const persistMenuValue = async (item: MenuItem | null, value: MenuRecordValue) => {
@@ -2157,10 +2204,8 @@ function App() {
           <div className="rounded-3xl bg-[var(--surface2)] p-3">
             <Struk trx={receipt.trx} kedaiAlamat={kedaiAlamat} kedaiHp={kedaiHp} />
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button onClick={() => copyStruk(receipt.trx)} className="rounded-2xl border-2 border-[var(--line)] bg-white py-3.5 font-black active:scale-[0.98]">Salin Struk</button>
-            <button onClick={() => setReceipt(null)} className="rounded-2xl bg-[var(--primary)] py-3.5 font-black text-white active:scale-[0.98]">Transaksi Baru</button>
-          </div>
+          {tombolStruk(receipt.trx)}
+          <button onClick={() => setReceipt(null)} className="mt-2 w-full rounded-2xl bg-[var(--primary)] py-3.5 font-black text-white active:scale-[0.98]">Transaksi Baru</button>
         </Modal>
       )}
 
@@ -2174,7 +2219,7 @@ function App() {
           <div className="rounded-3xl bg-[var(--surface2)] p-3">
             <Struk trx={detailTrx} kedaiAlamat={kedaiAlamat} kedaiHp={kedaiHp} />
           </div>
-          <button onClick={() => copyStruk(detailTrx)} className="mt-4 w-full rounded-2xl border-2 border-[var(--line)] bg-white py-3.5 font-black active:scale-[0.98]">Salin Struk</button>
+          {tombolStruk(detailTrx)}
         </Modal>
       )}
 
