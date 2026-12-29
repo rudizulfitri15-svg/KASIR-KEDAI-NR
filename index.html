@@ -1,233 +1,2338 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KEDAI NR - Kasir</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<style>
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Arial,sans-serif;margin:0;background:#fff8f0;color:#222}
-button{background:#f97316;color:#fff;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;font-weight:700}
-button.abu{background:#f3f4f6;color:#111}button.merah{background:#ef4444}button:active{transform:scale(.98)}
-input,select{padding:12px;border:1.5px solid #fed7aa;border-radius:12px;width:100%;margin:4px 0 12px;background:#fff;font-size:15px}
-.sembunyi{display:none!important}.kecil{font-size:13px;color:#777}.error{color:#dc2626;font-weight:700}
-#loginBox{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#fff7ed,#ffedd5)}
-.loginCard{background:#fff;width:100%;max-width:400px;padding:32px 26px;border-radius:24px;box-shadow:0 12px 40px #ea580c33;text-align:center}
-.logo{width:76px;height:76px;margin:auto;background:#f97316;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:40px}
-header{background:#fff;padding:14px 18px;box-shadow:0 1px 8px #0001;position:sticky;top:0;z-index:5}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.wrap{max-width:1150px;margin:auto;padding:16px 16px 110px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0}.tabs button{background:#fff;color:#444;border:1.5px solid #fed7aa;white-space:nowrap}
-.tabs button.aktif{background:#f97316;color:#fff}
-.kategori{display:flex;gap:8px;overflow-x:auto;margin:10px 0}.kategori button{background:#fff;color:#444;border:1.5px solid #fed7aa;white-space:nowrap}
-.kategori button.aktif{background:#111827;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
-.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px #00000012}
-.menuCard{text-align:left}.emoji{font-size:52px;text-align:center;background:#fff7ed;border-radius:14px;padding:14px 0;margin-bottom:10px}
-.harga{color:#ea580c;font-weight:800;font-size:17px;margin:4px 0 10px}
-.badge{display:inline-block;background:#ffedd5;color:#c2410c;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700}
-.keranjangBar{position:fixed;left:12px;right:12px;bottom:12px;max-width:1126px;margin:auto;background:#111827;color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px #0005;z-index:6}
-.keranjangBar button{background:#f97316}
-.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:10}
-.modalIsi{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px}
-@media(min-width:700px){.modal{align-items:center}.modalIsi{border-radius:24px}}
-.nominal{display:flex;gap:8px;flex-wrap:wrap}.nominal button{background:#fff7ed;color:#c2410c;border:1.5px solid #fed7aa}
-</style></head><body>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
+
+
+
+:root {
+  --bg: #fff6e9;
+  --surface: #fffdf8;
+  --surface2: #fdf0da;
+  --ink: #2b1a12;
+  --muted: #8a6f5c;
+  --primary: #bc3f12;
+  --primary-dark: #97300c;
+  --accent: #e9a13b;
+  --line: #efdcc0;
+  --green: #2f7d4f;
+  --red: #b3261e;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.font-display { font-family: 'Fraunces', Georgia, serif; }
+.font-struk { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+.struk-edge {
+  background-image: linear-gradient(45deg, transparent 33.333%, var(--surface) 33.333%, var(--surface) 66.667%, transparent 66.667%),
+    linear-gradient(-45deg, transparent 33.333%, var(--surface) 33.333%, var(--surface) 66.667%, transparent 66.667%);
+  background-size: 12px 24px;
+  background-position: 0 -12px;
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.pop-in { animation: pop-in 0.22s ease-out both; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.toast-in { animation: toast-in 0.25s ease-out both; }
+
+#loginBox{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginCard{background:var(--surface);width:100%;max-width:400px;padding:32px 26px;border-radius:24px;box-shadow:0 12px 40px #bc3f1233;text-align:center}
+.loginCard input{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:14px;margin:4px 0 12px;background:#fff}
+.loginCard button{width:100%;padding:14px;background:var(--primary);color:#fff;border:0;border-radius:14px;font-weight:800;cursor:pointer}
+</style></head><body>
 <div id="loginBox"><div class="loginCard">
-<div class="logo">🍥</div><h1 style="margin:12px 0 2px">KEDAI NR</h1>
-<p class="kecil">Aplikasi Kasir • Login untuk mulai</p>
+<div style="font-size:56px">🍥</div>
+<h1 class="font-display" style="font-size:32px;margin:8px 0 2px">KEDAI NR</h1>
+<p style="color:var(--muted)">Aplikasi Kasir • Login untuk mulai</p>
 <div style="text-align:left"><label><b>Email</b></label><input id="email" type="email" placeholder="pemilik@kedainr.com">
 <label><b>Password</b></label><input id="password" type="password" placeholder="Password"></div>
-<button style="width:100%;padding:14px" onclick="login()">LOGIN</button>
-<p id="loginError" class="error"></p></div></div>
-
-<div id="app" class="sembunyi">
-<header><div class="row"><div class="row"><div style="font-size:34px">🍥</div>
-<div><b style="font-size:20px">KEDAI NR</b><div id="alamatTampil" class="kecil"></div>
-<div id="status" class="kecil">Menghubungkan...</div></div></div>
-<button class="abu" onclick="logout()">Keluar</button></div></header>
-
-<div class="wrap">
-<label><b>Pegawai yang bertugas</b></label><select id="pegawaiAktif"></select>
-<div class="tabs" id="tabs"></div>
-
-<section id="tab-kasir">
-<input id="cari" placeholder="🔍 Cari menu..." oninput="renderMenu()">
-<div class="kategori" id="kategori"></div>
-<div id="daftarMenu" class="grid"></div>
-</section>
-
-<section id="tab-menu" class="sembunyi"><div class="card"><h3>➕ Tambah / Edit Menu</h3>
-<input type="hidden" id="menuId"><label>Nama menu</label><input id="menuNama" placeholder="Pempek Kulit">
-<label>Harga</label><input id="menuHarga" type="number" placeholder="3000">
-<label>Kategori</label><select id="menuKategori"><option>Makanan</option><option>Frozen Food</option><option>Minuman</option><option>Jus</option></select>
-<label>Gambar produk</label><select id="menuEmoji"><option>🍥</option><option>🥟</option><option>🍜</option><option>🧆</option><option>🍢</option><option>🍗</option><option>🧊</option><option>🍵</option><option>🧋</option><option>🥤</option><option>🍹</option><option>🍧</option></select>
-<button style="width:100%" onclick="simpanMenu()">Simpan Menu</button></div>
-<div id="kelolaMenu" style="margin-top:14px;display:grid;gap:10px"></div></section>
-
-<section id="tab-pegawai" class="sembunyi"><div class="card"><h3>👥 Tambah Pegawai</h3>
-<label>Nama</label><input id="pegNama"><label>Jabatan</label><input id="pegJabatan" placeholder="Kasir">
-<button style="width:100%" onclick="simpanPegawai()">Simpan Pegawai</button></div>
-<div id="daftarPegawai" style="margin-top:14px;display:grid;gap:10px"></div></section>
-
-<section id="tab-keuangan" class="sembunyi">
-<div class="grid"><div class="card">💰 Pemasukan<h2 id="finMasuk">Rp0</h2></div>
-<div class="card">🧾 Pengeluaran<h2 id="finKeluar">Rp0</h2></div>
-<div class="card">📈 Keuntungan<h2 id="finUntung">Rp0</h2></div></div>
-<div class="card" style="margin-top:14px"><h3>Tambah Catatan Keuangan</h3>
-<label>Jenis</label><select id="finJenis"><option value="pengeluaran">Pengeluaran</option><option value="pemasukan">Pemasukan lain</option></select>
-<label>Kategori / keterangan</label><input id="finKet" placeholder="Bahan baku, gas, listrik...">
-<label>Jumlah</label><input id="finJumlah" type="number">
-<button style="width:100%" onclick="simpanKeuangan()">Simpan</button></div>
-<div id="daftarKeuangan" style="margin-top:14px;display:grid;gap:10px"></div></section>
-
-<section id="tab-rekap" class="sembunyi"><div class="card"><h3>📊 Rekap & Backup</h3>
-<p id="rekapInfo"></p><button onclick="downloadExcel()">⬇ Download Excel</button></div>
-<div id="riwayat" style="margin-top:14px;display:grid;gap:10px"></div></section>
-
-<section id="tab-pengaturan" class="sembunyi"><div class="card"><h3>⚙️ Profil Kedai</h3>
-<label>Alamat kedai</label><input id="setAlamat"><label>Nomor HP</label><input id="setHp">
-<button style="width:100%" onclick="simpanPengaturan()">Simpan Pengaturan</button></div></section>
-</div>
-
-<div class="keranjangBar row" id="barKeranjang"><div><div class="kecil" style="color:#d1d5db" id="barInfo">Keranjang kosong</div>
-<b id="barTotal" style="font-size:19px">Rp0</b></div>
-<button onclick="bukaBayar()">Lihat Keranjang & Bayar</button></div>
-</div>
-
-<div id="modalBayar" class="modal sembunyi"><div class="modalIsi">
-<div class="row"><h3>🛒 Keranjang</h3><button class="abu" onclick="tutupBayar()">✕</button></div>
-<div id="keranjang"></div><hr><div class="row"><b>Total</b><b id="total" style="font-size:20px;color:#ea580c">Rp0</b></div>
-<label>Metode bayar</label><select id="metode"><option>Tunai</option><option>QRIS</option><option>Debit/Kredit</option><option>E-Wallet</option></select>
-<label>Uang diterima</label><input id="uang" type="number" placeholder="0" oninput="hitungKembali()">
-<div class="nominal"><button onclick="isiUang(10000)">10rb</button><button onclick="isiUang(20000)">20rb</button>
-<button onclick="isiUang(50000)">50rb</button><button onclick="isiUang(100000)">100rb</button>
-<button onclick="isiUang(totalBelanja())">Uang Pas</button></div>
-<p>Kembalian: <b id="kembali" style="font-size:18px">Rp0</b></p>
-<button style="width:100%;padding:15px" onclick="bayar()">BAYAR SEKARANG</button>
-<div id="struk"></div></div></div>
-
+<button onclick="login()">LOGIN</button>
+<p id="loginError" style="color:var(--red);font-weight:700"></p>
+</div></div>
+<div id="root" style="display:none"></div>
 <script>
 const firebaseConfig={apiKey:"AIzaSyA-bQMjEFvLLFkBNmYUixQoUlJapmnIB_8",authDomain:"kasirkedainr.firebaseapp.com",projectId:"kasirkedainr",storageBucket:"kasirkedainr.firebasestorage.app",messagingSenderId:"16522778121",appId:"1:16522778121:web:42a34d10bd8c64e0c60ad8",measurementId:"G-SL1QCM398L"};
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();
-let menus=[],pegawais=[],transaksis=[],keuangans=[],keranjang={},katAktif="Semua";
-const rp=n=>"Rp"+Number(n||0).toLocaleString("id-ID"),$=id=>document.getElementById(id);
-const tabList=[["kasir","🧾 Kasir"],["menu","🍽️ Menu"],["pegawai","👥 Pegawai"],["keuangan","💰 Keuangan"],["rekap","📊 Rekap"],["pengaturan","⚙️ Pengaturan"]];
-$("tabs").innerHTML=tabList.map(([t,n])=>`<button id="btn-${t}" onclick="tampil('${t}')">${n}</button>`).join("");
-function tampil(t){tabList.forEach(([x])=>{$("tab-"+x).classList.toggle("sembunyi",x!==t);$("btn-"+x).classList.toggle("aktif",x===t);});
- $("barKeranjang").classList.toggle("sembunyi",t!=="kasir");}
-tampil("kasir");
-function login(){auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)
-.catch(e=>$("loginError").textContent="Login gagal. Cek email dan password kamu. ("+e.code+")");}
-function logout(){auth.signOut();}
-auth.onAuthStateChanged(u=>{$("loginBox").classList.toggle("sembunyi",!!u);$("app").classList.toggle("sembunyi",!u);
- if(u)dengarData();});
-function dengar(nama,cb){db.collection(nama).onSnapshot(s=>{
- $("status").innerHTML="🟢 Data Online • Firebase terhubung";
- cb(s.docs.map(d=>({id:d.id,...d.data()})));},
- e=>{$("status").innerHTML='<span class="error">🔴 Belum terhubung: '+e.code+"</span>";});}
-function dengarData(){
- dengar("menu",d=>{menus=d;if(!menus.length)isiMenuAwal();renderKategori();renderMenu();renderKelolaMenu();});
- dengar("pegawai",d=>{pegawais=d;renderPegawai();});
- dengar("transaksi",d=>{transaksis=d.sort((a,b)=>(b.waktu||0)-(a.waktu||0));renderKeuangan();renderRekap();});
- dengar("keuangan",d=>{keuangans=d;renderKeuangan();});
- db.collection("pengaturan").doc("kedai").onSnapshot(d=>{if(d.exists){let x=d.data();
-  $("setAlamat").value=x.alamat||"";$("setHp").value=x.hp||"";
-  $("alamatTampil").textContent=[x.alamat,x.hp].filter(Boolean).join(" • ");}});
+const auth=firebase.auth(); const db=firebase.firestore();
+let sudahRender=false;
+function login(){auth.signInWithEmailAndPassword(document.getElementById('email').value.trim(),document.getElementById('password').value)
+.catch(e=>document.getElementById('loginError').textContent='Login gagal. Cek email dan password. ('+e.code+')');}
+auth.onAuthStateChanged(u=>{
+ document.getElementById('loginBox').style.display=u?'none':'flex';
+ document.getElementById('root').style.display=u?'block':'none';
+ if(u&&!sudahRender){sudahRender=true;mulaiApp();}
+ if(!u&&sudahRender)location.reload();
+});
+function mulaiApp(){
+ const src=document.getElementById('kode-app').textContent;
+ const out=Babel.transform(src,{presets:[['typescript',{isTSX:true,allExtensions:true}],'react']}).code;
+ eval(out+";ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));");
 }
-async function isiMenuAwal(){
- const awal=[["Pempek Kapal Selam",15000,"Makanan","🍥"],["Pempek Lenjer",10000,"Makanan","🍥"],
- ["Pempek Telur Kecil",3000,"Makanan","🥟"],["Bakwan",2000,"Makanan","🧆"],["Mie Kuah Ikan",12000,"Makanan","🍜"],
- ["Tekwan",12000,"Makanan","🍜"],["Model Ikan",12000,"Makanan","🍜"],
- ["Frozen Food Campur",10000,"Frozen Food","🍢"],["Frozen Food Sosis",10000,"Frozen Food","🍢"],
- ["Pop Ice",5000,"Minuman","🧋"],["Es Teh",5000,"Minuman","🥤"],["Es Teh Hijau",7000,"Minuman","🍵"],
- ["Jus Mangga",10000,"Jus","🍹"],["Jus Alpukat",12000,"Jus","🍹"],["Jus Jeruk",10000,"Jus","🍹"]];
- for(const [nama,harga,kategori,emoji] of awal)await db.collection("menu").add({nama,harga,kategori,emoji,tersedia:true});
+</script>
+<script type="text/plain" id="kode-app">
+const {useEffect,useMemo,useRef,useState}=React;
+const buatIkon=(e)=>(p)=>React.createElement('span',{className:p.className,style:{fontSize:(p.size||20)+'px',lineHeight:1,display:'inline-flex'}},e);
+const Banknote=buatIkon('💵');
+const Beef=buatIkon('🥩');
+const CakeSlice=buatIkon('🍰');
+const Check=buatIkon('✓');
+const ChefHat=buatIkon('👨‍🍳');
+const Coffee=buatIkon('☕');
+const Cookie=buatIkon('🍪');
+const CreditCard=buatIkon('💳');
+const CupSoda=buatIkon('🥤');
+const Download=buatIkon('⬇');
+const Drumstick=buatIkon('🍗');
+const EggFried=buatIkon('🍳');
+const FileSpreadsheet=buatIkon('📗');
+const Fish=buatIkon('🐟');
+const GlassWater=buatIkon('🥛');
+const History=buatIkon('🕘');
+const LayoutGrid=buatIkon('▦');
+const LogOut=buatIkon('⎋');
+const MapPin=buatIkon('📍');
+const Milk=buatIkon('🥛');
+const Minus=buatIkon('−');
+const Package=buatIkon('📦');
+const Pencil=buatIkon('✏️');
+const Phone=buatIkon('📞');
+const PiggyBank=buatIkon('🐷');
+const Pizza=buatIkon('🍕');
+const Plus=buatIkon('+');
+const QrCode=buatIkon('▦');
+const Receipt=buatIkon('🧾');
+const RefreshCw=buatIkon('↻');
+const Sandwich=buatIkon('🥪');
+const Search=buatIkon('🔍');
+const Settings2=buatIkon('⚙️');
+const ShoppingBasket=buatIkon('🧺');
+const Snowflake=buatIkon('❄️');
+const Soup=buatIkon('🍜');
+const Store=buatIkon('🏪');
+const Trash2=buatIkon('🗑');
+const TrendingDown=buatIkon('📉');
+const TrendingUp=buatIkon('📈');
+const Activity=buatIkon('📊');
+const UserCheck=buatIkon('👤');
+const Users=buatIkon('👥');
+const UtensilsCrossed=buatIkon('🍽️');
+const Wallet=buatIkon('👛');
+const Wifi=buatIkon('📶');
+const WifiOff=buatIkon('🚫');
+const X=buatIkon('✕');
+
+/* ---------------- types & data awal ---------------- */
+type Kategori = 'Makanan' | 'Frozen Food' | 'Minuman' | 'Jus';
+type Metode = 'Tunai' | 'QRIS' | 'Debit/Kredit' | 'E-Wallet';
+type Range = 'hari' | 'minggu' | 'bulan' | 'semua';
+
+interface MenuItem {
+  id: string; name: string; price: number; category: Kategori;
+  available: boolean; icon: string; color: string; emoji: string; cost: number; isDefault: boolean;
 }
-function renderKategori(){let k=["Semua",...new Set(menus.map(m=>m.kategori))];
- $("kategori").innerHTML=k.map(x=>`<button class="${x===katAktif?"aktif":""}" onclick="katAktif='${x}';renderKategori();renderMenu()">${x}</button>`).join("");}
-function renderMenu(){const q=($("cari").value||"").toLowerCase();
- $("daftarMenu").innerHTML=menus.filter(m=>(katAktif==="Semua"||m.kategori===katAktif)&&m.nama.toLowerCase().includes(q))
- .map(m=>`<div class="card menuCard"><div class="emoji">${m.emoji||"🍽️"}</div><span class="badge">${m.kategori}</span>
- <div><b>${m.nama}</b></div><div class="harga">${rp(m.harga)}</div>
- <button style="width:100%" onclick="tambah('${m.id}')">+ Tambah ${keranjang[m.id]?"("+keranjang[m.id]+")":""}</button></div>`).join("")
- ||"<p>Menu tidak ditemukan.</p>";}
-function tambah(id){keranjang[id]=(keranjang[id]||0)+1;renderKeranjang();renderMenu();}
-function ubah(id,d){keranjang[id]+=d;if(keranjang[id]<=0)delete keranjang[id];renderKeranjang();renderMenu();}
-function totalBelanja(){return Object.entries(keranjang).reduce((s,[id,q])=>{let m=menus.find(x=>x.id===id);return s+(m?m.harga*q:0);},0);}
-function jumlahItem(){return Object.values(keranjang).reduce((a,b)=>a+b,0);}
-function renderKeranjang(){$("keranjang").innerHTML=Object.entries(keranjang).map(([id,q])=>{
- let m=menus.find(x=>x.id===id);if(!m)return"";
- return `<div class="row" style="padding:8px 0"><span><b>${m.nama}</b><br><span class="kecil">${rp(m.harga)}</span></span>
- <span><button class="abu" onclick="ubah('${id}',-1)">−</button> <b>${q}</b>
- <button class="abu" onclick="ubah('${id}',1)">+</button> &nbsp;${rp(m.harga*q)}</span></div>`;}).join("")||"Keranjang kosong";
- $("total").textContent=rp(totalBelanja());$("barTotal").textContent=rp(totalBelanja());
- $("barInfo").textContent=jumlahItem()?jumlahItem()+" item di keranjang":"Keranjang kosong";hitungKembali();}
-function isiUang(n){$("uang").value=n;hitungKembali();}
-function hitungKembali(){$("kembali").textContent=rp(Math.max(0,Number($("uang").value||0)-totalBelanja()));}
-function bukaBayar(){renderKeranjang();$("modalBayar").classList.remove("sembunyi");}
-function tutupBayar(){$("modalBayar").classList.add("sembunyi");}
-async function bayar(){let total=totalBelanja();if(!total)return alert("Keranjang masih kosong");
- let items=Object.entries(keranjang).map(([id,q])=>{let m=menus.find(x=>x.id===id);return{nama:m.nama,harga:m.harga,jumlah:q};});
- let uang=Number($("uang").value||total);
- let data={items,total,metode:$("metode").value,uang,kembali:Math.max(0,uang-total),
-  pegawai:$("pegawaiAktif").value||"-",waktu:Date.now(),tanggal:new Date().toLocaleString("id-ID")};
- await db.collection("transaksi").add(data);keranjang={};$("uang").value="";renderKeranjang();renderMenu();
- $("struk").innerHTML=`<hr><center><div style="font-size:34px">🍥</div><b style="font-size:19px">KEDAI NR</b>
- <br><span class="kecil">${$("alamatTampil").textContent}</span></center><hr>`+
- items.map(i=>`<div class="row"><span>${i.nama} x${i.jumlah}</span><span>${rp(i.harga*i.jumlah)}</span></div>`).join("")+
- `<hr><div class="row"><b>Total</b><b>${rp(total)}</b></div>
- <div class="row"><span>Bayar (${data.metode})</span><span>${rp(uang)}</span></div>
- <div class="row"><span>Kembalian</span><b>${rp(data.kembali)}</b></div>
- <p class="kecil">Kasir: ${data.pegawai}<br>${data.tanggal}<br>Terima kasih 🙏</p>
- <button style="width:100%" onclick="tutupBayar()">Transaksi Baru</button>`;}
-function renderKelolaMenu(){$("kelolaMenu").innerHTML=menus.map(m=>
- `<div class="card row"><span style="font-size:26px">${m.emoji||"🍽️"}</span>
- <span style="flex:1"><b>${m.nama}</b><br><span class="kecil">${m.kategori} • ${rp(m.harga)}</span></span>
- <button class="abu" onclick="editMenu('${m.id}')">Edit</button>
- <button class="merah" onclick="hapus('menu','${m.id}')">Hapus</button></div>`).join("");}
-function editMenu(id){let m=menus.find(x=>x.id===id);$("menuId").value=id;$("menuNama").value=m.nama;
- $("menuHarga").value=m.harga;$("menuKategori").value=m.kategori;$("menuEmoji").value=m.emoji||"🍥";
- window.scrollTo({top:0,behavior:"smooth"});}
-async function simpanMenu(){let d={nama:$("menuNama").value.trim(),harga:Number($("menuHarga").value),
- kategori:$("menuKategori").value,emoji:$("menuEmoji").value,tersedia:true};
- if(!d.nama||!d.harga)return alert("Isi nama dan harga menu dulu");
- if($("menuId").value)await db.collection("menu").doc($("menuId").value).update(d);
- else await db.collection("menu").add(d);
- $("menuId").value="";$("menuNama").value="";$("menuHarga").value="";alert("Menu tersimpan ✅");}
-async function hapus(koleksi,id){if(confirm("Yakin hapus data ini?"))await db.collection(koleksi).doc(id).delete();}
-function renderPegawai(){let lama=$("pegawaiAktif").value;
- $("pegawaiAktif").innerHTML=pegawais.map(p=>`<option>${p.nama}</option>`).join("")||"<option>- Belum ada pegawai -</option>";
- if(lama)$("pegawaiAktif").value=lama;
- $("daftarPegawai").innerHTML=pegawais.map(p=>`<div class="card row"><span>👤 <b>${p.nama}</b>
- <br><span class="kecil">${p.jabatan||""}</span></span>
- <button class="merah" onclick="hapus('pegawai','${p.id}')">Hapus</button></div>`).join("");}
-async function simpanPegawai(){if(!$("pegNama").value.trim())return alert("Isi nama pegawai");
- await db.collection("pegawai").add({nama:$("pegNama").value.trim(),jabatan:$("pegJabatan").value});
- $("pegNama").value="";$("pegJabatan").value="";}
-async function simpanKeuangan(){if(!Number($("finJumlah").value))return alert("Isi jumlahnya");
- await db.collection("keuangan").add({jenis:$("finJenis").value,keterangan:$("finKet").value,
- jumlah:Number($("finJumlah").value),waktu:Date.now(),tanggal:new Date().toLocaleString("id-ID")});
- $("finKet").value="";$("finJumlah").value="";}
-function renderKeuangan(){let masuk=transaksis.reduce((s,t)=>s+t.total,0)+
- keuangans.filter(k=>k.jenis==="pemasukan").reduce((s,k)=>s+k.jumlah,0);
- let keluar=keuangans.filter(k=>k.jenis==="pengeluaran").reduce((s,k)=>s+k.jumlah,0);
- $("finMasuk").textContent=rp(masuk);$("finKeluar").textContent=rp(keluar);$("finUntung").textContent=rp(masuk-keluar);
- $("daftarKeuangan").innerHTML=keuangans.map(k=>`<div class="card row">
- <span>${k.jenis==="pengeluaran"?"🧾":"💰"} <b>${k.keterangan||k.jenis}</b><br><span class="kecil">${k.tanggal||""}</span></span>
- <span><b>${rp(k.jumlah)}</b> <button class="merah" onclick="hapus('keuangan','${k.id}')">Hapus</button></span></div>`).join("");}
-function renderRekap(){$("rekapInfo").innerHTML="Total transaksi: <b>"+transaksis.length+
- "</b><br>Total penjualan: <b>"+rp(transaksis.reduce((s,t)=>s+t.total,0))+"</b>";
- $("riwayat").innerHTML=transaksis.map(t=>`<div class="card"><div class="row"><b>${rp(t.total)}</b>
- <span class="badge">${t.metode}</span></div><div class="kecil">${t.tanggal} • Kasir: ${t.pegawai}<br>
- ${(t.items||[]).map(i=>i.nama+" x"+i.jumlah).join(", ")}</div></div>`).join("");}
-function downloadExcel(){let csv="Tanggal,Pegawai,Metode,Item,Total\n"+transaksis.map(t=>
- [t.tanggal,t.pegawai,t.metode,'"'+(t.items||[]).map(i=>i.nama+" x"+i.jumlah).join("; ")+'"',t.total].join(",")).join("\n");
- let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
- a.download="rekap-kedai-nr.csv";a.click();}
-async function simpanPengaturan(){await db.collection("pengaturan").doc("kedai").set(
- {alamat:$("setAlamat").value,hp:$("setHp").value});alert("Pengaturan tersimpan ✅");}
-renderKeranjang();
-</script></body></html>
+interface MenuRecordValue {
+  baseId?: string; name: string; price: number; category: Kategori;
+  available: boolean; icon: string; color: string; emoji?: string; cost?: number; deleted?: boolean;
+}
+interface CartItem { id: string; name: string; price: number; qty: number; cost?: number }
+interface TrxValue {
+  number: string; date: string; items: CartItem[]; subtotal: number;
+  total: number; method: Metode; paid: number; change: number;
+  employee: string; note: string; kedaiName: string;
+  table?: string; customer?: string; orderType?: string; // data lama, tidak ditampilkan lagi
+}
+interface Employee {
+  id: string; name: string; role: string; active: boolean; isDefault: boolean;
+}
+interface EmployeeRecordValue {
+  baseId?: string; name: string; role: string; active: boolean; deleted?: boolean;
+}
+interface MoneyValue { date: string; category: string; note: string; amount: number }
+interface Rec<T> { id: string; value: T; created_at?: string; updated_at?: string }
+
+const KATEGORI: Kategori[] = ['Makanan', 'Frozen Food', 'Minuman', 'Jus'];
+const METODE: Metode[] = ['Tunai', 'QRIS', 'Debit/Kredit', 'E-Wallet'];
+const KAT_PENGELUARAN = ['Bahan Baku', 'Gas', 'Listrik', 'Air', 'Gaji Pegawai', 'Sewa', 'Kemasan', 'Transport', 'Lainnya'];
+const KAT_PEMASUKAN = ['Penjualan Lain', 'Pesanan Khusus', 'Sewa / Titipan', 'Lainnya'];
+const RANGES: { key: Range; label: string }[] = [
+  { key: 'hari', label: 'Hari Ini' },
+  { key: 'minggu', label: 'Minggu Ini' },
+  { key: 'bulan', label: 'Bulan Ini' },
+  { key: 'semua', label: 'Semua' },
+];
+
+const ICONS: Record<string, typeof Soup> = {
+  drumstick: Drumstick, soup: Soup, utensils: UtensilsCrossed, beef: Beef,
+  egg: EggFried, pizza: Pizza, sandwich: Sandwich, coffee: Coffee,
+  soda: CupSoda, glass: GlassWater, milk: Milk, cookie: Cookie,
+  cake: CakeSlice, package: Package, chef: ChefHat, fish: Fish, snowflake: Snowflake,
+};
+const COLORS: Record<string, string> = {
+  terracotta: '#f6d9c8', kunyit: '#fbe7bd', daun: '#d9ecd2', cabai: '#f8d2cc',
+  kopi: '#e7d8c9', langit: '#d3e7f2', anggur: '#e9dcf2', jambu: '#fadfe4',
+};
+const COLOR_KEYS = Object.keys(COLORS);
+
+/* gambar produk bawaan (emoji besar) — bisa dipilih di form menu */
+const GAMBAR_PRODUK = [
+  '🐟', '🍢', '🥚', '🧆', '🥟', '🍜', '🍲', '🥣', '🌭', '🍗', '🍡', '🦑',
+  '🧊', '🍫', '🍠', '🥭', '🍓', '🧋', '🍵', '🥑', '🍊', '🍈', '🐉', '🍍',
+  '🍉', '🍌', '🍎', '🍇', '🥥', '☕', '🥛', '🥤', '🍹', '🍰', '🍪', '🍩',
+  '🍔', '🍕', '🥪', '🍟', '🍤', '🦐', '🍚', '🍛', '🥗', '🍦', '🧁', '🥞',
+];
+
+const MENU_AWAL: Omit<MenuItem, 'isDefault' | 'cost'>[] = [
+  // Makanan
+  { id: 'nr-pempek-kapal', name: 'Pempek Kapal Selam', price: 15000, category: 'Makanan', available: true, icon: 'fish', color: 'kunyit', emoji: '🐟' },
+  { id: 'nr-pempek-lenjer', name: 'Pempek Lenjer', price: 12000, category: 'Makanan', available: true, icon: 'fish', color: 'terracotta', emoji: '🍢' },
+  { id: 'nr-pempek-telur', name: 'Pempek Telur Kecil', price: 5000, category: 'Makanan', available: true, icon: 'egg', color: 'kunyit', emoji: '🥚' },
+  { id: 'nr-pempek-adaan', name: 'Pempek Adaan', price: 5000, category: 'Makanan', available: true, icon: 'fish', color: 'daun', emoji: '🧆' },
+  { id: 'nr-bakwan', name: 'Bakwan', price: 3000, category: 'Makanan', available: true, icon: 'cookie', color: 'terracotta', emoji: '🥟' },
+  { id: 'nr-mie-kuah-ikan', name: 'Mie Kuah Ikan', price: 15000, category: 'Makanan', available: true, icon: 'soup', color: 'langit', emoji: '🍜' },
+  { id: 'nr-tekwan', name: 'Tekwan', price: 12000, category: 'Makanan', available: true, icon: 'soup', color: 'daun', emoji: '🍲' },
+  { id: 'nr-model-ikan', name: 'Model Ikan', price: 12000, category: 'Makanan', available: true, icon: 'soup', color: 'kopi', emoji: '🥣' },
+  // Frozen Food
+  { id: 'nr-frozen-sosis', name: 'Frozen Food Sosis', price: 15000, category: 'Frozen Food', available: true, icon: 'snowflake', color: 'cabai', emoji: '🌭' },
+  { id: 'nr-frozen-nugget', name: 'Frozen Food Nugget', price: 18000, category: 'Frozen Food', available: true, icon: 'snowflake', color: 'kunyit', emoji: '🍗' },
+  { id: 'nr-frozen-bakso-ikan', name: 'Frozen Food Bakso Ikan', price: 15000, category: 'Frozen Food', available: true, icon: 'fish', color: 'langit', emoji: '🍡' },
+  { id: 'nr-frozen-otak', name: 'Frozen Food Otak-Otak', price: 15000, category: 'Frozen Food', available: true, icon: 'fish', color: 'daun', emoji: '🦑' },
+  { id: 'nr-frozen-campur', name: 'Frozen Food Campur', price: 20000, category: 'Frozen Food', available: true, icon: 'package', color: 'anggur', emoji: '🧊' },
+  // Minuman
+  { id: 'nr-popice-coklat', name: 'Pop Ice Coklat', price: 5000, category: 'Minuman', available: true, icon: 'milk', color: 'kopi', emoji: '🍫' },
+  { id: 'nr-popice-taro', name: 'Pop Ice Taro', price: 5000, category: 'Minuman', available: true, icon: 'milk', color: 'anggur', emoji: '🍠' },
+  { id: 'nr-popice-mangga', name: 'Pop Ice Mangga', price: 5000, category: 'Minuman', available: true, icon: 'milk', color: 'kunyit', emoji: '🥭' },
+  { id: 'nr-popice-strawberry', name: 'Pop Ice Strawberry', price: 5000, category: 'Minuman', available: true, icon: 'milk', color: 'jambu', emoji: '🍓' },
+  { id: 'nr-es-teh', name: 'Es Teh', price: 5000, category: 'Minuman', available: true, icon: 'glass', color: 'kunyit', emoji: '🧋' },
+  { id: 'nr-es-teh-hijau', name: 'Es Teh Hijau', price: 6000, category: 'Minuman', available: true, icon: 'glass', color: 'daun', emoji: '🍵' },
+  // Jus
+  { id: 'nr-jus-mangga', name: 'Jus Mangga', price: 10000, category: 'Jus', available: true, icon: 'glass', color: 'kunyit', emoji: '🥭' },
+  { id: 'nr-jus-alpukat', name: 'Jus Alpukat', price: 12000, category: 'Jus', available: true, icon: 'milk', color: 'daun', emoji: '🥑' },
+  { id: 'nr-jus-jeruk', name: 'Jus Jeruk', price: 10000, category: 'Jus', available: true, icon: 'glass', color: 'terracotta', emoji: '🍊' },
+  { id: 'nr-jus-jambu', name: 'Jus Jambu', price: 10000, category: 'Jus', available: true, icon: 'glass', color: 'jambu', emoji: '🍈' },
+  { id: 'nr-jus-naga', name: 'Jus Buah Naga', price: 12000, category: 'Jus', available: true, icon: 'glass', color: 'anggur', emoji: '🐉' },
+];
+
+const PERAN = ['Kasir', 'Pelayan', 'Dapur', 'Admin'];
+const PEGAWAI_AWAL: Omit<Employee, 'isDefault'>[] = [
+  { id: 'emp-admin', name: 'Admin', role: 'Admin', active: true },
+  { id: 'emp-kasir-1', name: 'Kasir 1', role: 'Kasir', active: true },
+  { id: 'emp-kasir-2', name: 'Kasir 2', role: 'Kasir', active: true },
+];
+
+/* ---------------- helper ---------------- */
+const rp = (n: number) => (n < 0 ? '-Rp ' : 'Rp ') + Math.abs(Math.round(n)).toLocaleString('id-ID');
+const digits = (s: string) => Number(s.replace(/[^\d]/g, '')) || 0;
+
+/* dipanggil setiap permintaan ke penyimpanan online berhasil (untuk indikator status) */
+let onApiSuccess: (() => void) | null = null;
+
+interface ApiFailure extends Error { code?: string; status?: number }
+
+/* penjelasan Bahasa Indonesia untuk kode/pesan error penyimpanan online */
+function jelaskanError(code: string, message: string): string {
+  const s = `${code} ${message}`.toLowerCase();
+  if (s.includes('permission') || s.includes('403') || s.includes('forbidden'))
+    return 'Akses ditolak (permission-denied). Kemungkinan aturan izin penyimpanan menolak baca/tulis dari aplikasi ini, atau sesi aksesnya tidak berhak. Ini bukan masalah menu/transaksi Anda.';
+  if (s.includes('auth') || s.includes('401') || s.includes('unauthorized'))
+    return 'Akses belum terotorisasi (auth). Kemungkinan sesi login/akses aplikasi sudah tidak berlaku, sehingga server menolak permintaan.';
+  if (s.includes('unavailable') || s.includes('network') || s.includes('failed to fetch') || s.includes('load failed'))
+    return 'Server penyimpanan tidak terjangkau (unavailable). Kemungkinan tidak ada koneksi internet, sinyal putus, atau server sedang bermasalah. Periksa internet lalu tekan Tes Koneksi / Coba Lagi.';
+  if (s.includes('404') || s.includes('not found'))
+    return 'Layanan penyimpanan online tidak ditemukan di alamat aplikasi ini (404). Kemungkinan aplikasi belum selesai diterbitkan/dipublikasikan, atau dibuka dari alamat pratinjau yang belum punya penyimpanan online.';
+  if (s.includes('409') || s.includes('limit') || s.includes('penuh'))
+    return 'Penyimpanan online menolak karena batas jumlah data tercapai. Data lama perlu diarsipkan/dibackup dulu sebelum menambah data baru.';
+  if (s.includes('500') || s.includes('502') || s.includes('503'))
+    return 'Server penyimpanan sedang bermasalah (error 5xx). Tunggu sebentar lalu tekan Tes Koneksi / Coba Lagi.';
+  return 'Penyebab pastinya belum dikenali dari kode error ini. Periksa koneksi internet, lalu tekan Tes Koneksi / Coba Lagi. Bila terus gagal, sampaikan kode dan pesan error di atas persis seperti tertulis.';
+}
+
+async function api(action: string, args: any) {
+  try {
+    const col = db.collection(args.collection);
+    if (action === 'records.list') {
+      const snap = await col.get();
+      const records = snap.docs.map((d: any) => ({ id: d.id, value: d.data().value, created_at: d.data().created_at }));
+      onApiSuccess?.();
+      return { records, next_cursor: null };
+    }
+    if (action === 'records.create') {
+      const ref = await col.add({ value: args.value, created_at: new Date().toISOString() });
+      onApiSuccess?.();
+      return { id: ref.id, value: args.value };
+    }
+    if (action === 'records.replace') {
+      await col.doc(args.id).set({ value: args.value, created_at: new Date().toISOString() });
+      onApiSuccess?.();
+      return { id: args.id, value: args.value };
+    }
+    if (action === 'records.delete') {
+      await col.doc(args.id).delete();
+      onApiSuccess?.();
+      return { id: args.id };
+    }
+    throw new Error('Aksi tidak dikenal: ' + action);
+  } catch (e: any) {
+    const err = new Error(e.message || String(e)) as ApiFailure;
+    err.code = e.code || 'unavailable';
+    throw err;
+  }
+}
+
+/* muat SEMUA record dari penyimpanan online, berhalaman bila datanya banyak */
+async function listAll<T>(collection: string): Promise<Rec<T>[]> {
+  const records: Rec<T>[] = [];
+  let cursor: string | null = null;
+  do {
+    const data = await api('records.list', {
+      collection, limit: 100, ...(cursor ? { cursor } : {}),
+    });
+    records.push(...((data.records || []) as Rec<T>[]));
+    cursor = data.next_cursor || null;
+  } while (cursor);
+  return records;
+}
+
+/* data sesi lokal (belum berhasil tersimpan online) jangan hilang saat sinkron */
+function mergeLocal<T>(prev: Rec<T>[], server: Rec<T>[]): Rec<T>[] {
+  const lokal = prev.filter((r) => r.id.startsWith('local-'));
+  return [...server, ...lokal];
+}
+
+function parseDate(s: string): Date {
+  if (!s) return new Date(NaN);
+  if (s.includes('T')) return new Date(s);
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+function fmtTanggal(iso: string) {
+  const d = parseDate(iso);
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) +
+    (iso.includes('T') ? ' • ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.') : '');
+}
+const isToday = (iso: string) => {
+  const d = parseDate(iso); const n = new Date();
+  return d.getDate() === n.getDate() && d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear();
+};
+const todayStr = () => {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+};
+function inRange(dateStr: string, range: Range): boolean {
+  if (range === 'semua') return true;
+  const d = parseDate(dateStr);
+  if (isNaN(+d)) return false;
+  const n = new Date();
+  if (range === 'hari') return isToday(dateStr);
+  if (range === 'bulan') return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear();
+  // minggu ini: Senin s/d Minggu
+  const start = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const day = (start.getDay() + 6) % 7; // Senin = 0
+  start.setDate(start.getDate() - day);
+  const end = new Date(start); end.setDate(end.getDate() + 7);
+  const dd = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return dd >= start && dd < end;
+}
+const rangeLabel = (r: Range) => RANGES.find((x) => x.key === r)?.label || r;
+
+/* ---------------- download Excel (.xls multi-sheet, terbuka di Excel) ---------------- */
+type Sheet = { name: string; rows: (string | number)[][] };
+const xmlEsc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function workbookXml(sheets: Sheet[]): string {
+  const body = sheets.map((sh) => {
+    const rows = sh.rows.map((row) =>
+      '<Row>' + row.map((c) =>
+        typeof c === 'number'
+          ? `<Cell><Data ss:Type="Number">${c}</Data></Cell>`
+          : `<Cell><Data ss:Type="String">${xmlEsc(String(c ?? ''))}</Data></Cell>`,
+      ).join('') + '</Row>',
+    ).join('');
+    return `<Worksheet ss:Name="${xmlEsc(sh.name.slice(0, 31))}"><Table>${rows}</Table></Worksheet>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${body}</Workbook>`;
+}
+function downloadExcel(filename: string, sheets: Sheet[]) {
+  const blob = new Blob(['\ufeff' + workbookXml(sheets)], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ---------------- komponen kecil ---------------- */
+function Modal({ children, onClose, wide }: { children: React.ReactNode; onClose: () => void; wide?: boolean }) {
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/55 px-3 pb-6 pt-[max(1rem,var(--safe-area-inset-top))]" onClick={onClose}>
+      <div className="flex min-h-full items-end justify-center sm:items-center">
+        <div
+          className={`pop-in w-full ${wide ? 'max-w-lg' : 'max-w-md'} rounded-3xl bg-[var(--surface)] p-5 shadow-2xl`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GambarProduk({ item, size = 'text-6xl' }: { item: { emoji?: string; icon: string }; size?: string }) {
+  if (item.emoji) return <span className={`${size} leading-none drop-shadow-sm`} aria-hidden>{item.emoji}</span>;
+  const Icon = ICONS[item.icon] || UtensilsCrossed;
+  return <Icon size={46} strokeWidth={1.4} className="text-[var(--primary-dark)]" />;
+}
+
+function Struk({ trx, kedaiAlamat, kedaiHp }: { trx: TrxValue; kedaiAlamat: string; kedaiHp: string }) {
+  const garis = '--------------------------------';
+  return (
+    <div className="mx-auto w-full max-w-[340px]">
+      <div className="bg-[var(--surface)] px-5 pb-5 pt-6 shadow-lg">
+        <div className="text-center">
+          <p className="font-display text-xl font-black leading-tight [overflow-wrap:anywhere]">{trx.kedaiName}</p>
+          <p className="mt-0.5 text-xs text-[var(--muted)] [overflow-wrap:anywhere]">{kedaiAlamat || 'Alamat belum diisi'}</p>
+          <p className="mt-0.5 text-xs text-[var(--muted)] [overflow-wrap:anywhere]">{kedaiHp ? `No. HP: ${kedaiHp}` : 'No. HP belum diisi'}</p>
+        </div>
+        <div className="font-struk mt-4 text-[13px] leading-relaxed">
+          <p className="text-[var(--muted)]">{garis}</p>
+          <div className="flex justify-between gap-2"><span>No. Transaksi</span><span className="font-bold">{trx.number}</span></div>
+          <div className="flex justify-between gap-2"><span>Tanggal</span><span>{fmtTanggal(trx.date)}</span></div>
+          {trx.employee && <div className="flex justify-between gap-2"><span>Kasir</span><span className="font-bold [overflow-wrap:anywhere]">{trx.employee}</span></div>}
+          <p className="text-[var(--muted)]">{garis}</p>
+          {trx.items.map((it) => (
+            <div key={it.id} className="mb-1">
+              <p className="font-semibold [overflow-wrap:anywhere]">{it.name}</p>
+              <div className="flex justify-between gap-2 text-[var(--muted)]">
+                <span>{it.qty} x {rp(it.price)}</span><span className="text-[var(--ink)]">{rp(it.qty * it.price)}</span>
+              </div>
+            </div>
+          ))}
+          <p className="text-[var(--muted)]">{garis}</p>
+          <div className="flex justify-between"><span>Subtotal</span><span>{rp(trx.subtotal)}</span></div>
+          <div className="mt-1 flex justify-between text-base font-black"><span>TOTAL</span><span>{rp(trx.total)}</span></div>
+          <div className="flex justify-between"><span>Bayar ({trx.method})</span><span>{rp(trx.paid)}</span></div>
+          {trx.method === 'Tunai' && <div className="flex justify-between"><span>Kembalian</span><span>{rp(trx.change)}</span></div>}
+          {trx.note && <p className="mt-2 text-[var(--muted)] [overflow-wrap:anywhere]">Catatan: {trx.note}</p>}
+          <p className="text-[var(--muted)]">{garis}</p>
+          <p className="text-center">Terima kasih, sampai jumpa lagi!</p>
+        </div>
+      </div>
+      <div className="struk-edge h-3 w-full opacity-90" />
+    </div>
+  );
+}
+
+function strukText(trx: TrxValue, alamat: string, hp: string) {
+  const L: string[] = [];
+  L.push(trx.kedaiName);
+  L.push(alamat || 'Alamat belum diisi');
+  L.push(hp ? `No. HP: ${hp}` : 'No. HP belum diisi');
+  L.push('--------------------------------');
+  L.push(`No: ${trx.number}`);
+  L.push(fmtTanggal(trx.date));
+  if (trx.employee) L.push(`Kasir: ${trx.employee}`);
+  L.push('--------------------------------');
+  trx.items.forEach((it) => { L.push(it.name); L.push(`  ${it.qty} x ${rp(it.price)} = ${rp(it.qty * it.price)}`); });
+  L.push('--------------------------------');
+  L.push(`Subtotal: ${rp(trx.subtotal)}`);
+  L.push(`TOTAL: ${rp(trx.total)}`);
+  L.push(`Bayar (${trx.method}): ${rp(trx.paid)}`);
+  if (trx.method === 'Tunai') L.push(`Kembalian: ${rp(trx.change)}`);
+  if (trx.note) L.push(`Catatan: ${trx.note}`);
+  L.push('Terima kasih!');
+  return L.join('\n');
+}
+
+function RangePicker({ value, onChange }: { value: Range; onChange: (r: Range) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {RANGES.map((r) => (
+        <button
+          key={r.key} onClick={() => onChange(r.key)}
+          className={`rounded-full px-4 py-2.5 text-sm font-bold transition active:scale-95 ${
+            value === r.key ? 'bg-[var(--ink)] text-white' : 'border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]'
+          }`}
+        >
+          {r.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- app ---------------- */
+type Tab = 'kasir' | 'riwayat' | 'menu' | 'pegawai' | 'keuangan' | 'rekap';
+
+function App() {
+  const [tab, setTab] = useState<Tab>('kasir');
+  const [loading, setLoading] = useState(true);
+  const [offline, setOffline] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [lastSync, setLastSync] = useState<Date | null>(null);
+  const syncingRef = useRef(false);
+  const [toast, setToast] = useState('');
+  const toastTimer = useRef<number | undefined>(undefined);
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 3400);
+  };
+
+  /* status koneksi penyimpanan online yang jujur: kode + pesan error asli */
+  const [connError, setConnError] = useState<null | {
+    konteks: string; code: string; message: string; penjelasan: string; waktu: Date;
+  }>(null);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<null | { ok: boolean; text: string }>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const menuSeedTriedRef = useRef(false);
+  const laporkanError = (e: unknown, konteks: string): string => {
+    const err = e as ApiFailure;
+    const code = err?.code || 'tidak-diketahui';
+    const message = err?.message || String(e);
+    setOffline(true);
+    setConnError({ konteks, code, message, penjelasan: jelaskanError(code, message), waktu: new Date() });
+    return message;
+  };
+
+  const [kedaiName, setKedaiName] = useState('KEDAI NR');
+  const [kedaiAlamat, setKedaiAlamat] = useState('');
+  const [kedaiHp, setKedaiHp] = useState('');
+  const [settingsRec, setSettingsRec] = useState<Rec<{ name: string; alamat: string; hp?: string }> | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
+  const [draftName, setDraftName] = useState('');
+  const [draftAlamat, setDraftAlamat] = useState('');
+  const [draftHp, setDraftHp] = useState('');
+
+  const [menuRecords, setMenuRecords] = useState<Rec<MenuRecordValue>[]>([]);
+  const [transactions, setTransactions] = useState<Rec<TrxValue>[]>([]);
+  const [employeeRecords, setEmployeeRecords] = useState<Rec<EmployeeRecordValue>[]>([]);
+  const [expenses, setExpenses] = useState<Rec<MoneyValue>[]>([]);
+  const [incomes, setIncomes] = useState<Rec<MoneyValue>[]>([]);
+  const [activeEmployee, setActiveEmployee] = useState<Employee | null>(null);
+
+  const [search, setSearch] = useState('');
+  const [kat, setKat] = useState<'Semua' | Kategori>('Semua');
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [note, setNote] = useState('');
+
+  const [showPay, setShowPay] = useState(false);
+  const [method, setMethod] = useState<Metode>('Tunai');
+  const [cash, setCash] = useState('');
+  const [paying, setPaying] = useState(false);
+  const payKey = useRef('');
+  const [receipt, setReceipt] = useState<{ trx: TrxValue; saved: boolean } | null>(null);
+  const [detailTrx, setDetailTrx] = useState<TrxValue | null>(null);
+
+  const [histFilter, setHistFilter] = useState<'Semua' | Metode>('Semua');
+  const [histRange, setHistRange] = useState<'hari' | 'semua'>('hari');
+  const [rekapRange, setRekapRange] = useState<Range>('hari');
+  const [keuRange, setKeuRange] = useState<Range>('bulan');
+
+  const [menuForm, setMenuForm] = useState<null | {
+    editing: MenuItem | null; name: string; price: string; cost: string; category: Kategori;
+    available: boolean; icon: string; color: string; emoji: string;
+  }>(null);
+  const [savingMenu, setSavingMenu] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<MenuItem | null>(null);
+
+  const [empForm, setEmpForm] = useState<null | {
+    editing: Employee | null; name: string; role: string; active: boolean;
+  }>(null);
+  const [savingEmp, setSavingEmp] = useState(false);
+  const [confirmDeleteEmp, setConfirmDeleteEmp] = useState<Employee | null>(null);
+
+  const [moneyForm, setMoneyForm] = useState<null | {
+    kind: 'in' | 'out'; editingId: string | null; date: string; category: string; note: string; amount: string;
+  }>(null);
+  const [savingMoney, setSavingMoney] = useState(false);
+  const [confirmDeleteMoney, setConfirmDeleteMoney] = useState<{ kind: 'in' | 'out'; rec: Rec<MoneyValue> } | null>(null);
+
+  /* muat / sinkron semua data dari penyimpanan online bersama.
+     Keranjang pesanan tidak disentuh, jadi transaksi yang sedang dibuat aman. */
+  const loadData = async (silent = false): Promise<boolean> => {
+    if (syncingRef.current) return false;
+    syncingRef.current = true;
+    setSyncing(true);
+    try {
+      const results = await Promise.allSettled([
+        listAll<MenuRecordValue>('menu_items'),
+        listAll<TrxValue>('transactions'),
+        listAll<{ name: string; alamat: string; hp?: string }>('settings'),
+        listAll<EmployeeRecordValue>('employees'),
+        listAll<MoneyValue>('expenses'),
+        listAll<MoneyValue>('manual_incomes'),
+      ]);
+      const [m, t, s, e, ex, inc] = results;
+      if (m.status === 'fulfilled') setMenuRecords((prev) => mergeLocal(prev, m.value));
+      if (t.status === 'fulfilled') setTransactions((prev) => mergeLocal(prev, t.value));
+      if (e.status === 'fulfilled') setEmployeeRecords((prev) => mergeLocal(prev, e.value));
+      if (ex.status === 'fulfilled') setExpenses((prev) => mergeLocal(prev, ex.value));
+      if (inc.status === 'fulfilled') setIncomes((prev) => mergeLocal(prev, inc.value));
+      if (s.status === 'fulfilled' && s.value.length) {
+        const rec = s.value[0];
+        setSettingsRec(rec);
+        if (rec.value?.name && rec.value.name !== 'Kedai Makan Berkah') setKedaiName(rec.value.name);
+        setKedaiAlamat(rec.value?.alamat || '');
+        setKedaiHp(rec.value?.hp || '');
+      }
+      /* koleksi menu kosong di penyimpanan online -> buat menu awal KEDAI NR di sana */
+      let seedError: unknown = null;
+      if (m.status === 'fulfilled' && m.value.length === 0 && (!menuSeedTriedRef.current || !silent)) {
+        menuSeedTriedRef.current = true;
+        const seeded: Rec<MenuRecordValue>[] = [];
+        try {
+          for (const d of MENU_AWAL) {
+            const rec = await api('records.create', {
+              collection: 'menu_items',
+              value: {
+                baseId: d.id, name: d.name, price: d.price, category: d.category,
+                available: d.available, icon: d.icon, color: d.color, emoji: d.emoji, cost: 0,
+              },
+              idempotency_key: `seed-menu-${d.id}`,
+            });
+            seeded.push(rec);
+          }
+          setMenuRecords(seeded);
+          if (!silent) showToast('Koleksi menu kosong, jadi menu awal KEDAI NR dibuat di penyimpanan online.');
+        } catch (e) {
+          seedError = e;
+          if (seeded.length) setMenuRecords(seeded);
+        }
+      }
+      const labelKoleksi = ['menu', 'transaksi', 'pengaturan kedai', 'pegawai', 'pengeluaran', 'pemasukan manual'];
+      const gagalIdx = results.findIndex((r) => r.status === 'rejected');
+      if (seedError) laporkanError(seedError, 'Membuat menu awal di penyimpanan online');
+      else if (gagalIdx >= 0) {
+        laporkanError((results[gagalIdx] as PromiseRejectedResult).reason, `Membaca data ${labelKoleksi[gagalIdx]} dari penyimpanan online`);
+      } else setConnError(null);
+      const ok = gagalIdx < 0 && !seedError;
+      setOffline(!ok);
+      if (gagalIdx < 0) setLastSync(new Date());
+      if (!silent && !(seedError === null && m.status === 'fulfilled' && m.value.length === 0 && ok)) {
+        showToast(ok
+          ? 'Data terbaru dimuat dari penyimpanan online.'
+          : 'Gagal sinkron — lihat kode error di panel status, lalu tekan Tes Koneksi / Coba Lagi.');
+      }
+      return ok;
+    } finally {
+      syncingRef.current = false;
+      setSyncing(false);
+      setLoading(false);
+    }
+  };
+  /* tes koneksi nyata: baca data, tulis dokumen tes kecil, lalu hapus lagi */
+  const tesKoneksi = async () => {
+    if (testing || syncing) return;
+    setTesting(true);
+    setTestResult(null);
+    let tahap = 'membaca data menu';
+    try {
+      await api('records.list', { collection: 'menu_items', limit: 1 });
+      tahap = 'menulis dokumen tes';
+      const rec = await api('records.create', {
+        collection: 'connection_tests',
+        value: { ujiKoneksi: true, waktu: new Date().toISOString(), kedai: kedaiName },
+        idempotency_key: `tes-koneksi-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      });
+      tahap = 'menghapus dokumen tes';
+      await api('records.delete', { collection: 'connection_tests', id: rec.id });
+      setOffline(false);
+      setConnError(null);
+      setTestResult({
+        ok: true,
+        text: 'Tes berhasil: membaca data bisa, menulis dokumen tes bisa, dan dokumen tes sudah dihapus lagi. Penyimpanan online benar-benar terhubung, bukan sekadar tulisan status.',
+      });
+      await loadData(true);
+    } catch (e) {
+      const msg = laporkanError(e, `Tes koneksi saat ${tahap}`);
+      setTestResult({
+        ok: false,
+        text: `Tes gagal saat ${tahap}: ${msg}. Tidak ada data yang diam-diam disimpan ke penyimpanan lokal. Lihat kode error dan kemungkinan penyebabnya di bawah ini.`,
+      });
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const loadDataRef = useRef(loadData);
+  loadDataRef.current = loadData;
+
+  /* jangan sinkron otomatis saat ada form/modal terbuka atau sedang menyimpan */
+  const autoSyncBlockedRef = useRef(false);
+  autoSyncBlockedRef.current = !!(
+    showPay || receipt || detailTrx || menuForm || empForm || moneyForm || showSettings ||
+    confirmDelete || confirmDeleteEmp || confirmDeleteMoney ||
+    paying || savingMenu || savingEmp || savingMoney || testing || savingSettings
+  );
+
+  useEffect(() => {
+    /* setiap simpan/hapus yang berhasil ke online memperbarui indikator status */
+    onApiSuccess = () => { setOffline(false); setLastSync(new Date()); };
+    loadDataRef.current(true);
+    /* sinkron otomatis tiap 30 detik supaya data dari perangkat lain ikut muncul */
+    const timer = window.setInterval(() => {
+      if (!document.hidden && !autoSyncBlockedRef.current) loadDataRef.current(true);
+    }, 30000);
+    return () => { window.clearInterval(timer); onApiSuccess = null; };
+  }, []);
+
+  /* menu efektif = menu awal + perubahan tersimpan */
+  const menu: MenuItem[] = useMemo(() => {
+    const overrides = new Map<string, Rec<MenuRecordValue>>();
+    const custom: MenuItem[] = [];
+    const norm = (v: MenuRecordValue): MenuRecordValue =>
+      KATEGORI.includes(v.category) ? v : { ...v, category: 'Makanan' };
+    for (const rec of menuRecords) {
+      if (rec.value.baseId) overrides.set(rec.value.baseId, rec);
+      else if (!rec.value.deleted) {
+        const v = norm(rec.value);
+        custom.push({ ...v, emoji: v.emoji || '', cost: v.cost || 0, id: rec.id, isDefault: false });
+      }
+    }
+    const base: MenuItem[] = [];
+    for (const d of MENU_AWAL) {
+      const ov = overrides.get(d.id);
+      if (ov?.value.deleted) continue;
+      if (ov) {
+        const v = norm(ov.value);
+        base.push({ ...v, emoji: v.emoji ?? d.emoji, cost: v.cost || 0, id: d.id, isDefault: true });
+      } else base.push({ ...d, cost: 0, isDefault: true });
+    }
+    return [...base, ...custom];
+  }, [menuRecords]);
+
+  /* pegawai efektif = pegawai awal + perubahan tersimpan */
+  const employees: Employee[] = useMemo(() => {
+    const overrides = new Map<string, Rec<EmployeeRecordValue>>();
+    const custom: Employee[] = [];
+    for (const rec of employeeRecords) {
+      if (rec.value.baseId) overrides.set(rec.value.baseId, rec);
+      else if (!rec.value.deleted) custom.push({ ...rec.value, id: rec.id, isDefault: false });
+    }
+    const base: Employee[] = [];
+    for (const d of PEGAWAI_AWAL) {
+      const ov = overrides.get(d.id);
+      if (ov?.value.deleted) continue;
+      base.push(ov ? { ...ov.value, id: d.id, isDefault: true } : { ...d, isDefault: true });
+    }
+    return [...base, ...custom];
+  }, [employeeRecords]);
+  const pegawaiAktif = employees.filter((e) => e.active);
+
+  const menuTampil = menu.filter((m) =>
+    (kat === 'Semua' || m.category === kat) &&
+    m.name.toLowerCase().includes(search.trim().toLowerCase()));
+
+  const subtotal = cart.reduce((a, c) => a + c.price * c.qty, 0);
+  const total = subtotal;
+  const cartCount = cart.reduce((a, c) => a + c.qty, 0);
+  const cashNum = digits(cash);
+  const change = cashNum - total;
+
+  const addToCart = (m: MenuItem) => {
+    if (!m.available) return;
+    setCart((prev) => {
+      const ex = prev.find((c) => c.id === m.id);
+      if (ex) return prev.map((c) => (c.id === m.id ? { ...c, qty: c.qty + 1 } : c));
+      return [...prev, { id: m.id, name: m.name, price: m.price, qty: 1, cost: m.cost || 0 }];
+    });
+  };
+  const setQty = (id: string, delta: number) =>
+    setCart((prev) => prev.map((c) => (c.id === id ? { ...c, qty: c.qty + delta } : c)).filter((c) => c.qty > 0));
+  const removeItem = (id: string) => setCart((prev) => prev.filter((c) => c.id !== id));
+
+  const openPay = () => {
+    if (!cart.length) return;
+    setMethod('Tunai'); setCash('');
+    payKey.current = `trx-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    setShowPay(true);
+  };
+
+  const confirmPay = async () => {
+    if (paying) return;
+    const paid = method === 'Tunai' ? cashNum : total;
+    if (method === 'Tunai' && paid < total) return;
+    const now = new Date();
+    const urut = transactions.filter((t) => isToday(t.value.date)).length + 1;
+    const trx: TrxValue = {
+      number: `TRX-${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(urut).padStart(3, '0')}`,
+      date: now.toISOString(), items: cart, subtotal, total,
+      method, paid, change: method === 'Tunai' ? paid - total : 0,
+      employee: activeEmployee?.name || '', note: note.trim(), kedaiName,
+    };
+    setPaying(true);
+    try {
+      const rec = await api('records.create', { collection: 'transactions', value: trx, idempotency_key: payKey.current });
+      setTransactions((prev) => [rec, ...prev.filter((t) => t.id !== rec.id)]);
+    } catch (e) {
+      /* jujur: transaksi belum tersimpan online, pesanan tidak dikosongkan */
+      laporkanError(e, 'Menyimpan transaksi pembayaran');
+      showToast('Pembayaran BELUM tersimpan online. Pesanan tetap ada — periksa koneksi, lalu tekan Konfirmasi Bayar lagi.');
+      setPaying(false);
+      return;
+    }
+    setPaying(false);
+    setShowPay(false);
+    setReceipt({ trx, saved: true });
+    setCart([]); setNote('');
+  };
+
+  const copyStruk = (trx: TrxValue) => {
+    const ta = document.createElement('textarea');
+    ta.value = strukText(trx, kedaiAlamat, kedaiHp);
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('Struk tersalin. Tempel di WhatsApp atau aplikasi catatan.'); }
+    catch { showToast('Gagal menyalin struk.'); }
+    document.body.removeChild(ta);
+  };
+
+  /* kelola menu */
+  const persistMenuValue = async (item: MenuItem | null, value: MenuRecordValue) => {
+    if (item && !item.isDefault) {
+      const existing = menuRecords.find((r) => r.id === item.id);
+      if (existing && !item.id.startsWith('local-')) {
+        const rec = await api('records.replace', { collection: 'menu_items', id: item.id, value });
+        setMenuRecords((prev) => prev.map((r) => (r.id === rec.id ? rec : r)));
+        return;
+      }
+      if (existing) {
+        setMenuRecords((prev) => prev.map((r) => (r.id === item.id ? { ...r, value } : r)));
+        return;
+      }
+    }
+    if (item?.isDefault) {
+      const existing = menuRecords.find((r) => r.value.baseId === item.id);
+      const v = { ...value, baseId: item.id };
+      if (existing && !existing.id.startsWith('local-')) {
+        const rec = await api('records.replace', { collection: 'menu_items', id: existing.id, value: v });
+        setMenuRecords((prev) => prev.map((r) => (r.id === rec.id ? rec : r)));
+        return;
+      }
+      if (existing) {
+        setMenuRecords((prev) => prev.map((r) => (r.id === existing.id ? { ...r, value: v } : r)));
+        return;
+      }
+      const rec = await api('records.create', { collection: 'menu_items', value: v });
+      setMenuRecords((prev) => [...prev, rec]);
+      return;
+    }
+    const rec = await api('records.create', { collection: 'menu_items', value });
+    setMenuRecords((prev) => [...prev, rec]);
+  };
+
+  const menuValueOf = (item: MenuItem, patch: Partial<MenuRecordValue> = {}): MenuRecordValue => ({
+    name: item.name, price: item.price, category: item.category, available: item.available,
+    icon: item.icon, color: item.color, emoji: item.emoji, cost: item.cost || 0, ...patch,
+  });
+
+  const saveMenuForm = async () => {
+    if (!menuForm || savingMenu) return;
+    const price = digits(menuForm.price);
+    if (!menuForm.name.trim() || price <= 0) { showToast('Isi nama menu dan harga yang benar.'); return; }
+    const value: MenuRecordValue = {
+      name: menuForm.name.trim(), price, category: menuForm.category,
+      available: menuForm.available, icon: menuForm.icon, color: menuForm.color,
+      emoji: menuForm.emoji, cost: digits(menuForm.cost),
+    };
+    setSavingMenu(true);
+    try {
+      await persistMenuValue(menuForm.editing, value);
+      showToast(menuForm.editing ? 'Menu diperbarui dan tersimpan online.' : 'Menu baru ditambahkan dan tersimpan online.');
+      setMenuForm(null);
+    } catch (e) {
+      laporkanError(e, 'Menyimpan menu');
+      showToast('Menu BELUM tersimpan online. Form tetap terbuka — periksa koneksi, lalu tekan Simpan Menu lagi.');
+    }
+    setSavingMenu(false);
+  };
+
+  const toggleAvailable = async (item: MenuItem) => {
+    const value = menuValueOf(item, { available: !item.available });
+    try {
+      await persistMenuValue(item, value);
+      showToast(value.available ? `${item.name} tersedia lagi.` : `${item.name} ditandai habis.`);
+    } catch (e) {
+      laporkanError(e, `Mengubah status ${item.name}`);
+      showToast(`Status ${item.name} BELUM berubah online. Periksa koneksi, lalu coba lagi.`);
+    }
+  };
+
+  const deleteMenu = async (item: MenuItem) => {
+    setConfirmDelete(null);
+    try {
+      if (item.isDefault) {
+        await persistMenuValue(item, menuValueOf(item, { available: false, deleted: true }));
+      } else if (!item.id.startsWith('local-')) {
+        await api('records.delete', { collection: 'menu_items', id: item.id });
+        setMenuRecords((prev) => prev.filter((r) => r.id !== item.id));
+      } else {
+        setMenuRecords((prev) => prev.filter((r) => r.id !== item.id));
+      }
+      showToast(`${item.name} dihapus dari menu.`);
+    } catch (e) {
+      laporkanError(e, `Menghapus menu ${item.name}`);
+      showToast(`${item.name} BELUM terhapus online. Periksa koneksi, lalu coba lagi.`);
+      return;
+    }
+    setCart((prev) => prev.filter((c) => c.id !== item.id));
+  };
+
+  /* kelola pegawai */
+  const persistEmployeeValue = async (item: Employee | null, value: EmployeeRecordValue) => {
+    if (item && !item.isDefault) {
+      const existing = employeeRecords.find((r) => r.id === item.id);
+      if (existing && !item.id.startsWith('local-')) {
+        const rec = await api('records.replace', { collection: 'employees', id: item.id, value });
+        setEmployeeRecords((prev) => prev.map((r) => (r.id === rec.id ? rec : r)));
+        return;
+      }
+      if (existing) {
+        setEmployeeRecords((prev) => prev.map((r) => (r.id === item.id ? { ...r, value } : r)));
+        return;
+      }
+    }
+    if (item?.isDefault) {
+      const existing = employeeRecords.find((r) => r.value.baseId === item.id);
+      const v = { ...value, baseId: item.id };
+      if (existing && !existing.id.startsWith('local-')) {
+        const rec = await api('records.replace', { collection: 'employees', id: existing.id, value: v });
+        setEmployeeRecords((prev) => prev.map((r) => (r.id === rec.id ? rec : r)));
+        return;
+      }
+      if (existing) {
+        setEmployeeRecords((prev) => prev.map((r) => (r.id === existing.id ? { ...r, value: v } : r)));
+        return;
+      }
+      const rec = await api('records.create', { collection: 'employees', value: v });
+      setEmployeeRecords((prev) => [...prev, rec]);
+      return;
+    }
+    const rec = await api('records.create', { collection: 'employees', value });
+    setEmployeeRecords((prev) => [...prev, rec]);
+  };
+
+  const syncActiveEmployee = (item: Employee | null, value: EmployeeRecordValue) => {
+    if (!item || activeEmployee?.id !== item.id) return;
+    if (value.deleted || !value.active) setActiveEmployee(null);
+    else setActiveEmployee({ ...item, name: value.name, role: value.role, active: true });
+  };
+
+  const saveEmpForm = async () => {
+    if (!empForm || savingEmp) return;
+    if (!empForm.name.trim()) { showToast('Isi nama pegawai dulu.'); return; }
+    const value: EmployeeRecordValue = {
+      name: empForm.name.trim(), role: empForm.role, active: empForm.active,
+    };
+    setSavingEmp(true);
+    try {
+      await persistEmployeeValue(empForm.editing, value);
+      syncActiveEmployee(empForm.editing, value);
+      showToast(empForm.editing ? 'Data pegawai diperbarui dan tersimpan online.' : 'Pegawai baru ditambahkan dan tersimpan online.');
+      setEmpForm(null);
+    } catch (e) {
+      laporkanError(e, 'Menyimpan data pegawai');
+      showToast('Data pegawai BELUM tersimpan online. Form tetap terbuka — periksa koneksi, lalu tekan Simpan Pegawai lagi.');
+    }
+    setSavingEmp(false);
+  };
+
+  const toggleEmployeeActive = async (item: Employee) => {
+    const value: EmployeeRecordValue = { name: item.name, role: item.role, active: !item.active };
+    try {
+      await persistEmployeeValue(item, value);
+      syncActiveEmployee(item, value);
+      showToast(value.active ? `${item.name} aktif lagi.` : `${item.name} dinonaktifkan.`);
+    } catch (e) {
+      laporkanError(e, `Mengubah status pegawai ${item.name}`);
+      showToast(`Status ${item.name} BELUM berubah online. Periksa koneksi, lalu coba lagi.`);
+    }
+  };
+
+  const deleteEmployee = async (item: Employee) => {
+    setConfirmDeleteEmp(null);
+    try {
+      if (item.isDefault) {
+        await persistEmployeeValue(item, { name: item.name, role: item.role, active: false, deleted: true });
+      } else if (!item.id.startsWith('local-')) {
+        await api('records.delete', { collection: 'employees', id: item.id });
+        setEmployeeRecords((prev) => prev.filter((r) => r.id !== item.id));
+      } else {
+        setEmployeeRecords((prev) => prev.filter((r) => r.id !== item.id));
+      }
+      showToast(`${item.name} dihapus dari daftar pegawai.`);
+    } catch (e) {
+      laporkanError(e, `Menghapus pegawai ${item.name}`);
+      showToast(`${item.name} BELUM terhapus online. Periksa koneksi, lalu coba lagi.`);
+      return;
+    }
+    if (activeEmployee?.id === item.id) setActiveEmployee(null);
+  };
+
+  const masukShift = (emp: Employee) => {
+    setActiveEmployee(emp);
+    setTab('kasir');
+    showToast(`Selamat bertugas, ${emp.name}!`);
+  };
+  const keluarShift = () => {
+    setActiveEmployee(null);
+    setTab('kasir');
+  };
+
+  const saveSettings = async () => {
+    if (savingSettings) return;
+    const name = draftName.trim() || 'KEDAI NR';
+    const alamat = draftAlamat.trim();
+    const hp = draftHp.trim();
+    setSavingSettings(true);
+    try {
+      if (settingsRec && !settingsRec.id.startsWith('local-')) {
+        const rec = await api('records.replace', { collection: 'settings', id: settingsRec.id, value: { name, alamat, hp } });
+        setSettingsRec(rec);
+      } else {
+        const rec = await api('records.create', { collection: 'settings', value: { name, alamat, hp } });
+        setSettingsRec(rec);
+      }
+      setKedaiName(name); setKedaiAlamat(alamat); setKedaiHp(hp); setShowSettings(false);
+      showToast('Profil kedai tersimpan online.');
+    } catch (e) {
+      laporkanError(e, 'Menyimpan profil kedai');
+      showToast('Profil kedai BELUM tersimpan online. Form tetap terbuka — periksa koneksi, lalu tekan Simpan lagi.');
+    }
+    setSavingSettings(false);
+  };
+
+  /* keuangan: pemasukan manual & pengeluaran */
+  const moneyCollection = (kind: 'in' | 'out') => (kind === 'in' ? 'manual_incomes' : 'expenses');
+  const setMoneyList = (kind: 'in' | 'out') => (kind === 'in' ? setIncomes : setExpenses);
+
+  const saveMoneyForm = async () => {
+    if (!moneyForm || savingMoney) return;
+    const amount = digits(moneyForm.amount);
+    if (!moneyForm.date || amount <= 0) { showToast('Isi tanggal dan jumlah yang benar.'); return; }
+    const value: MoneyValue = {
+      date: moneyForm.date, category: moneyForm.category,
+      note: moneyForm.note.trim(), amount,
+    };
+    const kind = moneyForm.kind;
+    const setList = setMoneyList(kind);
+    setSavingMoney(true);
+    try {
+      if (moneyForm.editingId && !moneyForm.editingId.startsWith('local-')) {
+        const rec = await api('records.replace', { collection: moneyCollection(kind), id: moneyForm.editingId, value });
+        setList((prev) => prev.map((r) => (r.id === rec.id ? rec : r)));
+      } else if (moneyForm.editingId) {
+        setList((prev) => prev.map((r) => (r.id === moneyForm.editingId ? { ...r, value } : r)));
+      } else {
+        const rec = await api('records.create', { collection: moneyCollection(kind), value });
+        setList((prev) => [rec, ...prev]);
+      }
+      showToast(kind === 'in' ? 'Pemasukan tersimpan online.' : 'Pengeluaran tersimpan online.');
+      setMoneyForm(null);
+    } catch (e) {
+      laporkanError(e, kind === 'in' ? 'Menyimpan pemasukan' : 'Menyimpan pengeluaran');
+      showToast('Catatan BELUM tersimpan online. Form tetap terbuka — periksa koneksi, lalu tekan Simpan lagi.');
+    }
+    setSavingMoney(false);
+  };
+
+  const deleteMoney = async (kind: 'in' | 'out', rec: Rec<MoneyValue>) => {
+    setConfirmDeleteMoney(null);
+    const setList = setMoneyList(kind);
+    try {
+      if (!rec.id.startsWith('local-')) {
+        await api('records.delete', { collection: moneyCollection(kind), id: rec.id });
+      }
+      setList((prev) => prev.filter((r) => r.id !== rec.id));
+      showToast(kind === 'in' ? 'Pemasukan dihapus.' : 'Pengeluaran dihapus.');
+    } catch (e) {
+      laporkanError(e, kind === 'in' ? 'Menghapus pemasukan' : 'Menghapus pengeluaran');
+      showToast('Catatan BELUM terhapus online. Periksa koneksi, lalu coba lagi.');
+    }
+  };
+
+  /* ---- hitungan riwayat / rekap / keuangan ---- */
+  const trxHariIni = transactions.filter((t) => isToday(t.value.date));
+  const totalHariIni = trxHariIni.reduce((a, t) => a + t.value.total, 0);
+  const terlarisDari = (list: Rec<TrxValue>[], limit = 5) => {
+    const map = new Map<string, { qty: number; omzet: number }>();
+    list.forEach((t) => t.value.items.forEach((i) => {
+      const cur = map.get(i.name) || { qty: 0, omzet: 0 };
+      cur.qty += i.qty; cur.omzet += i.qty * i.price;
+      map.set(i.name, cur);
+    }));
+    return [...map.entries()].map(([name, v]) => ({ name, ...v }))
+      .sort((a, b) => b.qty - a.qty).slice(0, limit);
+  };
+  const terlaris = useMemo(() => terlarisDari(trxHariIni, 3), [transactions]); // eslint-disable-line react-hooks/exhaustive-deps
+  const trxTampil = (histRange === 'hari' ? trxHariIni : transactions)
+    .filter((t) => histFilter === 'Semua' || t.value.method === histFilter)
+    .slice()
+    .sort((a, b) => +new Date(b.value.date) - +new Date(a.value.date));
+
+  const perPegawaiDari = (list: Rec<TrxValue>[]) => {
+    const map = new Map<string, { count: number; total: number }>();
+    list.forEach((t) => {
+      const key = t.value.employee || 'Tanpa nama';
+      const cur = map.get(key) || { count: 0, total: 0 };
+      cur.count += 1; cur.total += t.value.total;
+      map.set(key, cur);
+    });
+    return [...map.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.total - a.total);
+  };
+  const perPegawai = perPegawaiDari(trxHariIni);
+
+  // rekap
+  const rekapTrx = transactions.filter((t) => inRange(t.value.date, rekapRange))
+    .slice().sort((a, b) => +new Date(a.value.date) - +new Date(b.value.date));
+  const rekapTotal = rekapTrx.reduce((a, t) => a + t.value.total, 0);
+  const rekapTerlaris = terlarisDari(rekapTrx, 10);
+  const rekapPerPegawai = perPegawaiDari(rekapTrx);
+  const rekapPerMetode = METODE.map((m) => {
+    const list = rekapTrx.filter((t) => t.value.method === m);
+    return { method: m, count: list.length, total: list.reduce((a, t) => a + t.value.total, 0) };
+  }).filter((x) => x.count > 0);
+  const rekapPerHari = (() => {
+    const map = new Map<string, { count: number; total: number }>();
+    rekapTrx.forEach((t) => {
+      const d = parseDate(t.value.date);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const cur = map.get(key) || { count: 0, total: 0 };
+      cur.count += 1; cur.total += t.value.total;
+      map.set(key, cur);
+    });
+    return [...map.entries()].map(([date, v]) => ({ date, ...v })).sort((a, b) => b.date.localeCompare(a.date));
+  })();
+
+  // keuangan
+  const keuTrx = transactions.filter((t) => inRange(t.value.date, keuRange));
+  const pemasukanKasir = keuTrx.reduce((a, t) => a + t.value.total, 0);
+  const incomesRange = incomes.filter((r) => inRange(r.value.date, keuRange))
+    .slice().sort((a, b) => b.value.date.localeCompare(a.value.date));
+  const expensesRange = expenses.filter((r) => inRange(r.value.date, keuRange))
+    .slice().sort((a, b) => b.value.date.localeCompare(a.value.date));
+  const pemasukanManual = incomesRange.reduce((a, r) => a + r.value.amount, 0);
+  const totalPemasukan = pemasukanKasir + pemasukanManual;
+  const totalPengeluaran = expensesRange.reduce((a, r) => a + r.value.amount, 0);
+  const keuntungan = totalPemasukan - totalPengeluaran;
+  const labaKotor = keuTrx.reduce((a, t) =>
+    a + t.value.items.reduce((x, i) => x + ((i.cost || 0) > 0 ? (i.price - (i.cost || 0)) * i.qty : 0), 0), 0);
+  const adaModal = keuTrx.some((t) => t.value.items.some((i) => (i.cost || 0) > 0));
+
+  /* ---- download Excel ---- */
+  const trxRows = (list: Rec<TrxValue>[]): (string | number)[][] => [
+    ['No. Transaksi', 'Tanggal', 'Kasir', 'Metode Bayar', 'Item', 'Subtotal', 'Total', 'Bayar', 'Kembalian', 'Catatan'],
+    ...list.map((t) => [
+      t.value.number, fmtTanggal(t.value.date), t.value.employee || '', t.value.method,
+      t.value.items.map((i) => `${i.name} x${i.qty}`).join(', '),
+      t.value.subtotal, t.value.total,
+      t.value.paid, t.value.change, t.value.note || '',
+    ]),
+  ];
+  const downloadRekap = () => {
+    const sheets: Sheet[] = [
+      { name: 'Ringkasan', rows: [
+        [`Rekap Penjualan ${kedaiName}`], ['Periode', rangeLabel(rekapRange)],
+        ['Tanggal dibuat', fmtTanggal(new Date().toISOString())], [],
+        ['Total Pemasukan Penjualan', rekapTotal],
+        ['Total Transaksi', rekapTrx.length],
+        ['Rata-rata per Transaksi', rekapTrx.length ? Math.round(rekapTotal / rekapTrx.length) : 0],
+      ] },
+      { name: 'Transaksi', rows: trxRows(rekapTrx) },
+      { name: 'Per Hari', rows: [['Tanggal', 'Transaksi', 'Total Penjualan'],
+        ...rekapPerHari.map((d) => [fmtTanggal(d.date), d.count, d.total])] },
+      { name: 'Menu Terlaris', rows: [['Menu', 'Terjual', 'Omzet'],
+        ...rekapTerlaris.map((m) => [m.name, m.qty, m.omzet])] },
+      { name: 'Per Pegawai', rows: [['Pegawai', 'Transaksi', 'Total Penjualan'],
+        ...rekapPerPegawai.map((p) => [p.name, p.count, p.total])] },
+      { name: 'Per Metode Bayar', rows: [['Metode Bayar', 'Transaksi', 'Total'],
+        ...rekapPerMetode.map((p) => [p.method, p.count, p.total])] },
+    ];
+    downloadExcel(`rekap-${kedaiName.toLowerCase().replace(/\s+/g, '-')}-${todayStr()}.xls`, sheets);
+    showToast('File rekap Excel diunduh. Buka dengan Microsoft Excel / Google Sheets.');
+  };
+  const downloadBackup = () => {
+    const allTrx = transactions.slice().sort((a, b) => +new Date(a.value.date) - +new Date(b.value.date));
+    const sheets: Sheet[] = [
+      { name: 'Menu', rows: [['Nama Menu', 'Kategori', 'Harga', 'Harga Modal/HPP', 'Status', 'Gambar'],
+        ...menu.map((m) => [m.name, m.category, m.price, m.cost || 0, m.available ? 'Tersedia' : 'Habis', m.emoji || ''])] },
+      { name: 'Transaksi', rows: trxRows(allTrx) },
+      { name: 'Detail Item', rows: [['No. Transaksi', 'Tanggal', 'Menu', 'Harga', 'Qty', 'Jumlah'],
+        ...allTrx.flatMap((t) => t.value.items.map((i) =>
+          [t.value.number, fmtTanggal(t.value.date), i.name, i.price, i.qty, i.price * i.qty] as (string | number)[]))] },
+      { name: 'Pegawai', rows: [['Nama', 'Jabatan', 'Status'],
+        ...employees.map((e) => [e.name, e.role, e.active ? 'Aktif' : 'Nonaktif'])] },
+      { name: 'Pengeluaran', rows: [['Tanggal', 'Kategori', 'Keterangan', 'Jumlah'],
+        ...expenses.slice().sort((a, b) => a.value.date.localeCompare(b.value.date))
+          .map((r) => [fmtTanggal(r.value.date), r.value.category, r.value.note, r.value.amount])] },
+      { name: 'Pemasukan Manual', rows: [['Tanggal', 'Kategori', 'Keterangan', 'Jumlah'],
+        ...incomes.slice().sort((a, b) => a.value.date.localeCompare(b.value.date))
+          .map((r) => [fmtTanggal(r.value.date), r.value.category, r.value.note, r.value.amount])] },
+    ];
+    downloadExcel(`backup-${kedaiName.toLowerCase().replace(/\s+/g, '-')}-${todayStr()}.xls`, sheets);
+    showToast('File backup Excel diunduh (menu, transaksi, pegawai, pengeluaran, pemasukan).');
+  };
+  const downloadKeuangan = () => {
+    const sheets: Sheet[] = [
+      { name: 'Ringkasan Keuangan', rows: [
+        [`Keuangan ${kedaiName}`], ['Periode', rangeLabel(keuRange)], [],
+        ['Pemasukan dari Kasir', pemasukanKasir],
+        ['Pemasukan Lain (Manual)', pemasukanManual],
+        ['Total Pemasukan', totalPemasukan],
+        ['Total Pengeluaran', totalPengeluaran],
+        ['Keuntungan (Pemasukan - Pengeluaran)', keuntungan],
+      ] },
+      { name: 'Pengeluaran', rows: [['Tanggal', 'Kategori', 'Keterangan', 'Jumlah'],
+        ...expensesRange.map((r) => [fmtTanggal(r.value.date), r.value.category, r.value.note, r.value.amount])] },
+      { name: 'Pemasukan Manual', rows: [['Tanggal', 'Kategori', 'Keterangan', 'Jumlah'],
+        ...incomesRange.map((r) => [fmtTanggal(r.value.date), r.value.category, r.value.note, r.value.amount])] },
+      { name: 'Transaksi Kasir', rows: trxRows(keuTrx.slice().sort((a, b) => +new Date(a.value.date) - +new Date(b.value.date))) },
+    ];
+    downloadExcel(`keuangan-${kedaiName.toLowerCase().replace(/\s+/g, '-')}-${todayStr()}.xls`, sheets);
+    showToast('File keuangan Excel diunduh.');
+  };
+
+  const judulTab = !activeEmployee && tab !== 'pegawai'
+    ? 'Pilih Pegawai Bertugas'
+    : tab === 'kasir' ? 'Kasir' : tab === 'riwayat' ? 'Riwayat Transaksi' : tab === 'menu' ? 'Kelola Menu'
+    : tab === 'pegawai' ? 'Pegawai' : tab === 'keuangan' ? 'Keuangan' : 'Rekap & Backup';
+  const inputCls = 'w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2.5 text-[15px] outline-none focus:border-[var(--primary)]';
+  const labelCls = 'mb-1 block text-[13px] font-bold text-[var(--muted)]';
+
+  const moneyListUI = (kind: 'in' | 'out', list: Rec<MoneyValue>[]) => (
+    list.length === 0 ? (
+      <p className="py-6 text-center text-sm font-semibold text-[var(--muted)]">
+        Belum ada {kind === 'in' ? 'pemasukan manual' : 'pengeluaran'} pada periode ini.
+      </p>
+    ) : (
+      <ul className="divide-y divide-[var(--line)]">
+        {list.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center gap-2.5 py-3">
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${kind === 'in' ? 'bg-[#e2f1e6] text-[var(--green)]' : 'bg-[#f6e3e1] text-[var(--red)]'}`}>
+              {kind === 'in' ? <TrendingUp size={19} /> : <TrendingDown size={19} />}
+            </span>
+            <span className="min-w-[150px] flex-1">
+              <span className="block font-bold leading-snug [overflow-wrap:anywhere]">
+                {r.value.note || r.value.category}
+              </span>
+              <span className="block text-[13px] font-semibold text-[var(--muted)]">
+                {r.value.category} • {fmtTanggal(r.value.date)}
+              </span>
+            </span>
+            <span className={`shrink-0 font-display text-lg font-black ${kind === 'in' ? 'text-[var(--green)]' : 'text-[var(--red)]'}`}>
+              {kind === 'in' ? '+' : '-'}{rp(r.value.amount)}
+            </span>
+            <span className="flex shrink-0 gap-1.5">
+              <button
+                onClick={() => setMoneyForm({ kind, editingId: r.id, date: r.value.date, category: r.value.category, note: r.value.note, amount: String(r.value.amount) })}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-white active:scale-90" aria-label="Edit"
+              ><Pencil size={15} /></button>
+              <button
+                onClick={() => setConfirmDeleteMoney({ kind, rec: r })}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#f0c9c5] bg-[#fdf1f0] text-[var(--red)] active:scale-90" aria-label="Hapus"
+              ><Trash2 size={15} /></button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    )
+  );
+
+  return (
+    <div
+      data-safe-area-inset-root
+      className="min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--ink)]"
+      style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)' }}
+    >
+      {/* header */}
+      <header
+        data-safe-area-sticky-top
+        className="sticky z-40 border-b border-[var(--line)] bg-[var(--bg)]/95 backdrop-blur"
+        style={{ top: 'var(--safe-area-inset-top)' }}
+      >
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary)] text-white">
+              <Store size={22} />
+            </span>
+            <div className="min-w-0 max-w-[min(68vw,340px)]">
+              <p className="truncate font-display text-lg font-black leading-tight">{kedaiName}</p>
+              <p className="mt-0.5 flex items-start gap-1 text-xs font-semibold leading-snug text-[var(--muted)] [overflow-wrap:anywhere]">
+                <MapPin size={13} className="mt-0.5 shrink-0" />
+                <span>{kedaiAlamat || 'Alamat belum diisi'}</span>
+              </p>
+              <p className="mt-0.5 flex items-start gap-1 text-xs font-semibold leading-snug text-[var(--muted)] [overflow-wrap:anywhere]">
+                <Phone size={13} className="mt-0.5 shrink-0" />
+                <span>{kedaiHp ? `No. HP: ${kedaiHp}` : 'No. HP belum diisi'}</span>
+              </p>
+            </div>
+            <button
+              onClick={() => { setDraftName(kedaiName); setDraftAlamat(kedaiAlamat); setDraftHp(kedaiHp); setShowSettings(true); }}
+              className="ml-1 flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-[13px] font-black text-[var(--muted)] active:scale-95"
+              aria-label="Pengaturan / Profil Kedai"
+            >
+              <Pencil size={15} /> Profil Kedai
+            </button>
+          </div>
+          {/* status data online + tombol sinkron */}
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2">
+              <span
+                aria-hidden
+                className={`h-3 w-3 shrink-0 rounded-full ${
+                  syncing ? 'animate-pulse bg-[var(--accent)]'
+                  : offline ? 'bg-[var(--red)]'
+                  : 'animate-pulse bg-[var(--green)]'
+                }`}
+              />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-black leading-tight">
+                  {syncing ? 'Menyinkronkan data…' : offline ? 'Penyimpanan Online Belum Terhubung' : 'Penyimpanan Online Terhubung'}
+                </span>
+                <span className="block text-[11px] font-bold leading-tight text-[var(--muted)]">
+                  {offline
+                    ? 'Data terbaru belum terbaca/tersimpan online — lihat panel status di bawah, lalu tekan Tes Koneksi / Coba Lagi'
+                    : lastSync
+                      ? `Menu, transaksi, pegawai & keuangan tersimpan online • sinkron terakhir ${lastSync.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/:/g, '.')}`
+                      : 'Menghubungkan ke penyimpanan online…'}
+                </span>
+              </span>
+            </div>
+            <button
+              onClick={() => loadData(false)}
+              disabled={syncing}
+              className="flex items-center gap-1.5 rounded-2xl bg-[var(--green)] px-4 py-3 text-sm font-black text-white shadow active:scale-95 disabled:opacity-60"
+              aria-label="Sinkron / Refresh Data dari penyimpanan online"
+            >
+              <RefreshCw size={17} className={syncing ? 'animate-spin' : ''} />
+              {syncing ? 'Sinkron…' : 'Sinkron'}
+            </button>
+          </div>
+          {activeEmployee ? (
+            <div className="flex items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-1.5 pl-1.5 pr-1.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)] font-display text-lg font-black text-white">
+                {activeEmployee.name.trim().charAt(0).toUpperCase() || '?'}
+              </span>
+              <span className="min-w-0">
+                <span className="block max-w-[130px] truncate text-sm font-black leading-tight">{activeEmployee.name}</span>
+                <span className="block text-[11px] font-bold leading-tight text-[var(--green)]">{activeEmployee.role} • Sedang bertugas</span>
+              </span>
+              <button
+                onClick={keluarShift}
+                className="ml-1 flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--surface2)] px-3 py-2.5 text-[13px] font-black text-[var(--primary)] active:scale-95"
+              >
+                <LogOut size={16} /> Ganti Pegawai
+              </button>
+            </div>
+          ) : tab === 'pegawai' ? (
+            <button
+              onClick={() => setTab('kasir')}
+              className="flex items-center gap-1.5 rounded-2xl bg-[var(--primary)] px-4 py-3 text-sm font-black text-white active:scale-95"
+            >
+              <UserCheck size={17} /> Pilih Pegawai
+            </button>
+          ) : null}
+          {(activeEmployee || tab === 'pegawai') && (
+          <nav className="flex flex-wrap rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1">
+            {([
+              { key: 'kasir', label: 'Kasir', icon: LayoutGrid },
+              { key: 'riwayat', label: 'Riwayat', icon: History },
+              { key: 'menu', label: 'Menu', icon: Settings2 },
+              { key: 'pegawai', label: 'Pegawai', icon: Users },
+              { key: 'keuangan', label: 'Keuangan', icon: PiggyBank },
+              { key: 'rekap', label: 'Rekap', icon: FileSpreadsheet },
+            ] as const).map(({ key, label, icon: Icon }) => (
+              <button
+                key={key}
+                onClick={() => setTab(key)}
+                className={`flex items-center gap-1 rounded-xl px-2.5 py-2.5 text-[13px] font-bold transition sm:gap-1.5 sm:px-3.5 sm:text-sm ${
+                  tab === key ? 'bg-[var(--primary)] text-white shadow' : 'text-[var(--muted)]'
+                }`}
+              >
+                <Icon size={17} /> {label}
+              </button>
+            ))}
+          </nav>
+          )}
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 pb-28 pt-4 lg:pb-10">
+        <h1 className="sr-only">{judulTab}</h1>
+        {/* panel status koneksi penyimpanan online */}
+        <section className={`mb-4 rounded-3xl border-2 p-4 shadow-sm ${offline && !loading ? 'border-[#f0c9c5] bg-[#fdf1f0]' : 'border-[var(--line)] bg-[var(--surface)]'}`}>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white ${syncing || testing ? 'bg-[var(--accent)]' : offline ? 'bg-[var(--red)]' : 'bg-[var(--green)]'}`}>
+              {offline && !syncing && !testing ? <WifiOff size={22} /> : <Wifi size={22} />}
+            </span>
+            <div className="min-w-[200px] flex-1">
+              <h2 className="font-display text-lg font-black leading-tight">Status Penyimpanan Online</h2>
+              <p className="text-sm font-bold leading-snug">
+                {syncing || testing
+                  ? 'Sedang memeriksa koneksi…'
+                  : loading
+                    ? 'Menghubungkan ke penyimpanan online…'
+                    : offline
+                      ? 'Belum terhubung — data terbaru belum terbaca, perubahan baru belum tersimpan online'
+                      : 'Terhubung — menu, transaksi, pegawai, pemasukan, pengeluaran & pengaturan dibaca dan ditulis online'}
+              </p>
+              <p className="mt-0.5 text-[13px] font-semibold text-[var(--muted)]">
+                Data terakhir berhasil dibaca: {lastSync
+                  ? lastSync.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/:/g, '.')
+                  : 'belum pernah pada sesi ini'}
+                {' • '}Aplikasi ini tidak memakai login akun; nama pegawai dipilih saat masuk shift dan tercatat di transaksi.
+                {' • '}Bila penyimpanan online gagal, perubahan tidak dianggap tersimpan dan tidak diam-diam disimpan lokal.
+              </p>
+            </div>
+            <button
+              onClick={tesKoneksi}
+              disabled={testing || syncing}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--ink)] px-5 py-3.5 font-black text-white active:scale-[0.98] disabled:opacity-50 sm:w-auto"
+            >
+              <Activity size={19} className={testing ? 'animate-pulse' : ''} />
+              {testing ? 'Sedang mengetes…' : offline ? 'Tes Koneksi / Coba Lagi' : 'Tes Koneksi'}
+            </button>
+          </div>
+          {testResult && (
+            <p className={`mt-3 rounded-2xl px-4 py-3 text-sm font-bold leading-relaxed [overflow-wrap:anywhere] ${testResult.ok ? 'bg-[#e2f1e6] text-[var(--green)]' : 'bg-white text-[var(--red)]'}`}>
+              {testResult.text}
+            </p>
+          )}
+          {connError && (
+            <div className="mt-3 rounded-2xl border border-[#f0c9c5] bg-white px-4 py-3 text-sm leading-relaxed">
+              <p className="font-black text-[var(--red)]">Gagal: {connError.konteks} <span className="font-bold text-[var(--muted)]">({connError.waktu.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/:/g, '.')})</span></p>
+              <p className="mt-1 [overflow-wrap:anywhere]"><span className="font-black">Kode error:</span> <span className="font-struk font-bold">{connError.code}</span></p>
+              <p className="[overflow-wrap:anywhere]"><span className="font-black">Pesan error asli:</span> <span className="font-struk">{connError.message}</span></p>
+              <p className="mt-1 font-semibold text-[var(--muted)]"><span className="font-black text-[var(--ink)]">Kemungkinan penyebab:</span> {connError.penjelasan}</p>
+            </div>
+          )}
+        </section>
+        {loading && <p className="py-10 text-center font-semibold text-[var(--muted)]">Memuat menu &amp; transaksi…</p>}
+
+        {/* ============ MASUK SHIFT: PILIH PEGAWAI ============ */}
+        {!loading && !activeEmployee && tab !== 'pegawai' && (
+          <section className="mx-auto max-w-xl pt-2 sm:pt-8">
+            <div className="rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-lg shadow-orange-900/5 sm:p-8">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-[var(--primary)] text-white">
+                <Users size={32} />
+              </span>
+              <h2 className="mt-4 text-center font-display text-[clamp(26px,6vw,34px)] font-black leading-tight">Siapa yang bertugas?</h2>
+              <p className="mt-1.5 text-center text-sm font-medium text-[var(--muted)]">
+                Pilih nama pegawai untuk memulai shift di {kedaiName}. Transaksi yang dibayar akan tercatat atas nama pegawai ini.
+              </p>
+              {pegawaiAktif.length === 0 ? (
+                <p className="mt-6 rounded-2xl bg-[var(--surface2)] px-4 py-4 text-center text-sm font-bold text-[var(--muted)]">
+                  Belum ada pegawai aktif. Tambahkan atau aktifkan pegawai dulu lewat Kelola Pegawai.
+                </p>
+              ) : (
+                <div className="mt-6 space-y-2.5">
+                  {pegawaiAktif.map((emp) => (
+                    <button
+                      key={emp.id} onClick={() => masukShift(emp)}
+                      className="flex w-full items-center gap-3 rounded-3xl border-2 border-[var(--line)] bg-white p-3.5 text-left transition hover:border-[var(--primary)] active:scale-[0.99]"
+                    >
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface2)] font-display text-xl font-black text-[var(--primary)]">
+                        {emp.name.trim().charAt(0).toUpperCase() || '?'}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-lg font-black leading-tight">{emp.name}</span>
+                        <span className="block text-[13px] font-bold text-[var(--muted)]">{emp.role}</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-2.5 text-[13px] font-black text-white">
+                        <UserCheck size={16} /> Masuk Shift
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button
+                onClick={() => setTab('pegawai')}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[var(--line)] bg-white py-3.5 font-black text-[var(--ink)] active:scale-[0.98]"
+              >
+                <Settings2 size={18} /> Kelola Pegawai
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* ============ KASIR ============ */}
+        {!loading && tab === 'kasir' && activeEmployee && (
+          <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
+            <section>
+              <div className="relative">
+                <Search size={19} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+                <input
+                  value={search} onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Cari menu… misalnya pempek, pop ice, jus"
+                  className="w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-3.5 pl-11 pr-4 text-[15px] font-medium shadow-sm outline-none focus:border-[var(--primary)]"
+                />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {(['Semua', ...KATEGORI] as const).map((k) => (
+                  <button
+                    key={k} onClick={() => setKat(k)}
+                    className={`rounded-full px-4 py-2.5 text-sm font-bold transition active:scale-95 ${
+                      kat === k ? 'bg-[var(--ink)] text-white' : 'border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]'
+                    }`}
+                  >
+                    {k}
+                  </button>
+                ))}
+              </div>
+
+              {menuTampil.length === 0 ? (
+                <p className="py-12 text-center font-semibold text-[var(--muted)]">Menu tidak ditemukan.</p>
+              ) : (
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                  {menuTampil.map((m) => {
+                    const inCart = cart.find((c) => c.id === m.id)?.qty || 0;
+                    return (
+                      <button
+                        key={m.id} onClick={() => addToCart(m)} disabled={!m.available}
+                        className={`group relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] text-left shadow-sm transition ${
+                          m.available ? 'active:scale-[0.97]' : 'opacity-60'
+                        }`}
+                      >
+                        <span className="flex h-28 items-center justify-center sm:h-32" style={{ background: COLORS[m.color] || COLORS.kunyit }}>
+                          <GambarProduk item={m} size="text-[64px] sm:text-[72px]" />
+                        </span>
+                        {inCart > 0 && (
+                          <span className="absolute right-2.5 top-2.5 flex h-7 min-w-7 items-center justify-center rounded-full bg-[var(--primary)] px-1.5 text-sm font-black text-white shadow">
+                            {inCart}
+                          </span>
+                        )}
+                        {!m.available && (
+                          <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--ink)] px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-white">
+                            Habis
+                          </span>
+                        )}
+                        <span className="block p-3">
+                          <span className="block min-h-[40px] text-[15px] font-bold leading-snug [overflow-wrap:anywhere]">{m.name}</span>
+                          <span className="mt-1 flex items-center justify-between gap-2">
+                            <span className="font-display text-[17px] font-black text-[var(--primary)]">{rp(m.price)}</span>
+                            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white ${m.available ? 'bg-[var(--primary)]' : 'bg-[var(--muted)]'}`}>
+                              <Plus size={19} strokeWidth={3} />
+                            </span>
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            {/* keranjang */}
+            <section id="keranjang" className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm lg:sticky lg:top-24">
+              <h2 className="flex items-center gap-2 font-display text-xl font-black">
+                <ShoppingBasket size={21} className="text-[var(--primary)]" /> Pesanan
+                {cartCount > 0 && <span className="rounded-full bg-[var(--surface2)] px-2.5 py-0.5 text-[13px] font-black text-[var(--primary)]">{cartCount} item</span>}
+              </h2>
+
+              {cart.length === 0 ? (
+                <p className="py-8 text-center text-sm font-semibold text-[var(--muted)]">Ketuk menu untuk menambah pesanan.</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-[var(--line)]">
+                  {cart.map((c) => (
+                    <li key={c.id} className="flex items-center gap-2 py-2.5">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold leading-snug [overflow-wrap:anywhere]">{c.name}</p>
+                        <p className="text-[13px] font-semibold text-[var(--muted)]">{rp(c.price)} × {c.qty} = <span className="text-[var(--ink)]">{rp(c.price * c.qty)}</span></p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button onClick={() => setQty(c.id, -1)} aria-label={`Kurangi ${c.name}`} className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-white active:scale-90"><Minus size={16} strokeWidth={3} /></button>
+                        <span className="w-7 text-center font-black">{c.qty}</span>
+                        <button onClick={() => setQty(c.id, 1)} aria-label={`Tambah ${c.name}`} className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--primary)] text-white active:scale-90"><Plus size={16} strokeWidth={3} /></button>
+                        <button onClick={() => removeItem(c.id)} aria-label={`Hapus ${c.name}`} className="ml-0.5 flex h-9 w-9 items-center justify-center rounded-full text-[var(--red)] active:scale-90"><Trash2 size={16} /></button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Catatan: tidak pedas, es dipisah…" className={`${inputCls} mt-3`} />
+
+              <dl className="mt-4 space-y-1.5 border-t border-dashed border-[var(--line)] pt-3 text-[15px] font-semibold">
+                <div className="flex justify-between"><dt className="text-[var(--muted)]">Subtotal</dt><dd>{rp(subtotal)}</dd></div>
+                <div className="flex items-baseline justify-between pt-1">
+                  <dt className="font-black">Total Bayar</dt>
+                  <dd className="font-display text-[26px] font-black leading-none text-[var(--primary)]">{rp(total)}</dd>
+                </div>
+              </dl>
+
+              <button
+                onClick={openPay} disabled={!cart.length}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] py-4 text-lg font-black text-white shadow-lg shadow-orange-900/20 transition enabled:active:scale-[0.98] disabled:opacity-40"
+              >
+                <Receipt size={21} /> Bayar {cart.length ? rp(total) : ''}
+              </button>
+              {cart.length > 0 && (
+                <button
+                  onClick={() => { setCart([]); setNote(''); }}
+                  className="mt-2 w-full rounded-2xl py-2.5 text-sm font-bold text-[var(--muted)] active:scale-[0.98]"
+                >
+                  Kosongkan pesanan
+                </button>
+              )}
+            </section>
+          </div>
+        )}
+
+        {/* ============ RIWAYAT ============ */}
+        {!loading && tab === 'riwayat' && activeEmployee && (
+          <section>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-3xl bg-[var(--primary)] p-5 text-white shadow-lg shadow-orange-900/20">
+                <p className="text-sm font-bold opacity-85">Penjualan hari ini</p>
+                <p className="mt-1 font-display text-[clamp(26px,6vw,36px)] font-black leading-none">{rp(totalHariIni)}</p>
+              </div>
+              <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                <p className="text-sm font-bold text-[var(--muted)]">Transaksi hari ini</p>
+                <p className="mt-1 font-display text-[clamp(26px,6vw,36px)] font-black leading-none">{trxHariIni.length}</p>
+              </div>
+              <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                <p className="text-sm font-bold text-[var(--muted)]">Menu terlaris hari ini</p>
+                {terlaris.length === 0 ? (
+                  <p className="mt-2 font-semibold text-[var(--muted)]">Belum ada penjualan.</p>
+                ) : (
+                  <ol className="mt-2 space-y-1">
+                    {terlaris.map((m, i) => (
+                      <li key={m.name} className="flex justify-between gap-2 text-sm font-bold">
+                        <span className="[overflow-wrap:anywhere]">{i + 1}. {m.name}</span>
+                        <span className="shrink-0 text-[var(--primary)]">{m.qty}×</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-3 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <h2 className="flex items-center gap-2 font-display text-xl font-black">
+                <Users size={20} className="text-[var(--primary)]" /> Penjualan per Pegawai Hari Ini
+              </h2>
+              {perPegawai.length === 0 ? (
+                <p className="mt-2 font-semibold text-[var(--muted)]">Belum ada penjualan hari ini.</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-[var(--line)]">
+                  {perPegawai.map((p) => (
+                    <li key={p.name} className="flex items-center gap-3 py-2.5">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface2)] font-display text-base font-black text-[var(--primary)]">
+                        {p.name.trim().charAt(0).toUpperCase() || '?'}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-bold">{p.name}</span>
+                        <span className="block text-[13px] font-semibold text-[var(--muted)]">{p.count} transaksi</span>
+                      </span>
+                      <span className="shrink-0 font-display text-lg font-black text-[var(--primary)]">{rp(p.total)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <div className="flex rounded-full border border-[var(--line)] bg-[var(--surface)] p-1">
+                {([['hari', 'Hari ini'], ['semua', 'Semua']] as const).map(([k, l]) => (
+                  <button key={k} onClick={() => setHistRange(k)} className={`rounded-full px-3.5 py-2 text-sm font-bold ${histRange === k ? 'bg-[var(--ink)] text-white' : 'text-[var(--muted)]'}`}>{l}</button>
+                ))}
+              </div>
+              {(['Semua', ...METODE] as const).map((mth) => (
+                <button
+                  key={mth} onClick={() => setHistFilter(mth)}
+                  className={`rounded-full px-3.5 py-2.5 text-sm font-bold active:scale-95 ${histFilter === mth ? 'bg-[var(--primary)] text-white' : 'border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]'}`}
+                >
+                  {mth}
+                </button>
+              ))}
+            </div>
+
+            {trxTampil.length === 0 ? (
+              <p className="py-12 text-center font-semibold text-[var(--muted)]">Belum ada transaksi{histRange === 'hari' ? ' hari ini' : ''}.</p>
+            ) : (
+              <ul className="mt-4 space-y-2.5">
+                {trxTampil.map((t) => (
+                  <li key={t.id}>
+                    <button
+                      onClick={() => setDetailTrx(t.value)}
+                      className="flex w-full items-center gap-3 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left shadow-sm transition active:scale-[0.99]"
+                    >
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface2)] text-[var(--primary)]">
+                        {t.value.method === 'Tunai' ? <Banknote size={21} /> : t.value.method === 'QRIS' ? <QrCode size={21} /> : t.value.method === 'E-Wallet' ? <Wallet size={21} /> : <CreditCard size={21} />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-bold">{t.value.number} • {t.value.method}</span>
+                        <span className="block truncate text-[13px] font-medium text-[var(--muted)]">
+                          {fmtTanggal(t.value.date)}{t.value.employee ? ` • Kasir: ${t.value.employee}` : ''} • {t.value.items.reduce((a, i) => a + i.qty, 0)} item
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-display text-lg font-black text-[var(--primary)]">{rp(t.value.total)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {/* ============ KELOLA MENU ============ */}
+        {!loading && tab === 'menu' && activeEmployee && (
+          <section>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="min-w-[220px] flex-1">
+                <h2 className="font-display text-2xl font-black">Menu KEDAI NR</h2>
+                <p className="mt-0.5 text-sm font-medium text-[var(--muted)]">Tambah, edit harga, ganti gambar produk, tandai habis, atau hapus menu di sini. Perubahan langsung tampil di halaman Kasir dan tersimpan.</p>
+              </div>
+              <button
+                onClick={() => setMenuForm({ editing: null, name: '', price: '', cost: '', category: 'Makanan', available: true, icon: 'fish', color: 'kunyit', emoji: '🐟' })}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-6 py-4 text-base font-black text-white shadow-lg shadow-orange-900/20 active:scale-[0.99] sm:w-auto"
+              >
+                <Plus size={20} strokeWidth={3} /> Tambah Menu Baru
+              </button>
+            </div>
+            {KATEGORI.map((k) => {
+              const items = menu.filter((m) => m.category === k);
+              if (!items.length) return null;
+              return (
+                <div key={k} className="mt-6">
+                  <h2 className="font-display text-xl font-black">{k}</h2>
+                  <ul className="mt-2.5 space-y-2.5">
+                    {items.map((m) => (
+                      <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-3.5 shadow-sm">
+                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" style={{ background: COLORS[m.color] || COLORS.kunyit }}>
+                          <GambarProduk item={m} size="text-4xl" />
+                        </span>
+                        <span className="min-w-[140px] flex-1">
+                          <span className="block font-bold leading-snug [overflow-wrap:anywhere]">{m.name}</span>
+                          <span className="text-sm font-bold text-[var(--primary)]">{rp(m.price)}</span>
+                          {m.cost > 0 && <span className="text-[13px] font-semibold text-[var(--muted)]"> • modal {rp(m.cost)}</span>}
+                        </span>
+                        <button
+                          onClick={() => toggleAvailable(m)}
+                          className={`rounded-full px-3.5 py-2.5 text-[13px] font-black active:scale-95 ${m.available ? 'bg-[#e2f1e6] text-[var(--green)]' : 'bg-[#f6e3e1] text-[var(--red)]'}`}
+                        >
+                          {m.available ? 'Tersedia' : 'Habis'}
+                        </button>
+                        <button
+                          onClick={() => setMenuForm({ editing: m, name: m.name, price: String(m.price), cost: m.cost ? String(m.cost) : '', category: m.category, available: m.available, icon: m.icon, color: m.color, emoji: m.emoji || '🍽️' })}
+                          className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3.5 py-2.5 text-[13px] font-black text-[var(--ink)] active:scale-95" aria-label={`Edit ${m.name}`}
+                        >
+                          <Pencil size={15} /> Edit
+                        </button>
+                        <button
+                          onClick={() => setConfirmDelete(m)}
+                          className="flex items-center gap-1.5 rounded-full border border-[#f0c9c5] bg-[#fdf1f0] px-3.5 py-2.5 text-[13px] font-black text-[var(--red)] active:scale-95" aria-label={`Hapus ${m.name}`}
+                        >
+                          <Trash2 size={15} /> Hapus
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </section>
+        )}
+
+        {/* ============ PEGAWAI ============ */}
+        {!loading && tab === 'pegawai' && (
+          <section>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="min-w-[220px] flex-1">
+                <h2 className="font-display text-2xl font-black">Pegawai {kedaiName}</h2>
+                <p className="mt-0.5 text-sm font-medium text-[var(--muted)]">
+                  Pegawai aktif bisa dipilih di layar masuk untuk memulai shift. Pegawai nonaktif tidak tampil di layar masuk.
+                </p>
+              </div>
+              <button
+                onClick={() => setEmpForm({ editing: null, name: '', role: 'Kasir', active: true })}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-6 py-4 text-base font-black text-white shadow-lg shadow-orange-900/20 active:scale-[0.99] sm:w-auto"
+              >
+                <Plus size={20} strokeWidth={3} /> Tambah Pegawai
+              </button>
+            </div>
+
+            {employees.length === 0 ? (
+              <p className="py-12 text-center font-semibold text-[var(--muted)]">Belum ada pegawai. Tambahkan pegawai pertama.</p>
+            ) : (
+              <ul className="mt-5 space-y-2.5">
+                {employees.map((emp) => {
+                  const sedangBertugas = activeEmployee?.id === emp.id;
+                  return (
+                    <li key={emp.id} className={`flex flex-wrap items-center gap-3 rounded-3xl border bg-[var(--surface)] p-3.5 shadow-sm ${sedangBertugas ? 'border-[var(--primary)]' : 'border-[var(--line)]'} ${emp.active ? '' : 'opacity-70'}`}>
+                      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-display text-xl font-black ${sedangBertugas ? 'bg-[var(--primary)] text-white' : 'bg-[var(--surface2)] text-[var(--primary)]'}`}>
+                        {emp.name.trim().charAt(0).toUpperCase() || '?'}
+                      </span>
+                      <span className="min-w-[140px] flex-1">
+                        <span className="block font-bold leading-snug [overflow-wrap:anywhere]">{emp.name}</span>
+                        <span className="text-sm font-semibold text-[var(--muted)]">
+                          {emp.role}{sedangBertugas ? ' • Sedang bertugas' : ''}
+                        </span>
+                      </span>
+                      {emp.active && !sedangBertugas && (
+                        <button
+                          onClick={() => masukShift(emp)}
+                          className="flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-2.5 text-[13px] font-black text-white active:scale-95"
+                        >
+                          <UserCheck size={15} /> Masuk Shift
+                        </button>
+                      )}
+                      <button
+                        onClick={() => toggleEmployeeActive(emp)}
+                        className={`rounded-full px-3.5 py-2.5 text-[13px] font-black active:scale-95 ${emp.active ? 'bg-[#e2f1e6] text-[var(--green)]' : 'bg-[#f6e3e1] text-[var(--red)]'}`}
+                      >
+                        {emp.active ? 'Aktif' : 'Nonaktif'}
+                      </button>
+                      <button
+                        onClick={() => setEmpForm({ editing: emp, name: emp.name, role: emp.role, active: emp.active })}
+                        className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3.5 py-2.5 text-[13px] font-black text-[var(--ink)] active:scale-95" aria-label={`Edit ${emp.name}`}
+                      >
+                        <Pencil size={15} /> Edit
+                      </button>
+                      <button
+                        onClick={() => setConfirmDeleteEmp(emp)}
+                        className="flex items-center gap-1.5 rounded-full border border-[#f0c9c5] bg-[#fdf1f0] px-3.5 py-2.5 text-[13px] font-black text-[var(--red)] active:scale-95" aria-label={`Hapus ${emp.name}`}
+                      >
+                        <Trash2 size={15} /> Hapus
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {/* ============ KEUANGAN ============ */}
+        {!loading && tab === 'keuangan' && activeEmployee && (
+          <section>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="min-w-[220px] flex-1">
+                <h2 className="font-display text-2xl font-black">Keuangan {kedaiName}</h2>
+                <p className="mt-0.5 text-sm font-medium text-[var(--muted)]">Pemasukan dari kasir otomatis tercatat. Tambahkan pemasukan lain dan pengeluaran di sini, keuntungan dihitung otomatis.</p>
+              </div>
+              <button
+                onClick={downloadKeuangan}
+                className="flex items-center justify-center gap-2 rounded-2xl border-2 border-[var(--green)] bg-white px-5 py-3.5 font-black text-[var(--green)] active:scale-[0.98]"
+              >
+                <Download size={19} /> Download Excel
+              </button>
+            </div>
+
+            <div className="mt-4"><RangePicker value={keuRange} onChange={setKeuRange} /></div>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--green)]"><TrendingUp size={17} /> Pemasukan • {rangeLabel(keuRange)}</p>
+                <p className="mt-1 font-display text-[clamp(24px,6vw,34px)] font-black leading-none text-[var(--green)]">{rp(totalPemasukan)}</p>
+                <p className="mt-2 text-[13px] font-semibold text-[var(--muted)]">
+                  Dari kasir {rp(pemasukanKasir)}{pemasukanManual > 0 ? ` • lain-lain ${rp(pemasukanManual)}` : ''}
+                </p>
+              </div>
+              <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--red)]"><TrendingDown size={17} /> Pengeluaran • {rangeLabel(keuRange)}</p>
+                <p className="mt-1 font-display text-[clamp(24px,6vw,34px)] font-black leading-none text-[var(--red)]">{rp(totalPengeluaran)}</p>
+                <p className="mt-2 text-[13px] font-semibold text-[var(--muted)]">{expensesRange.length} catatan pengeluaran</p>
+              </div>
+              <div className={`rounded-3xl p-5 text-white shadow-lg ${keuntungan >= 0 ? 'bg-[var(--green)] shadow-green-900/20' : 'bg-[var(--red)] shadow-red-900/20'}`}>
+                <p className="flex items-center gap-1.5 text-sm font-bold opacity-90"><PiggyBank size={17} /> Keuntungan • {rangeLabel(keuRange)}</p>
+                <p className="mt-1 font-display text-[clamp(24px,6vw,34px)] font-black leading-none">{rp(keuntungan)}</p>
+                <p className="mt-2 text-[13px] font-semibold opacity-85">Pemasukan dikurangi pengeluaran</p>
+              </div>
+            </div>
+
+            {adaModal && (
+              <p className="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--muted)]">
+                Keuntungan kotor dari penjualan (harga jual − modal/HPP menu yang diisi modalnya):{' '}
+                <span className="font-black text-[var(--ink)]">{rp(labaKotor)}</span>
+              </p>
+            )}
+
+            <div className="mt-5 grid items-start gap-4 lg:grid-cols-2">
+              <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="flex-1 font-display text-xl font-black">Pengeluaran</h3>
+                  <button
+                    onClick={() => setMoneyForm({ kind: 'out', editingId: null, date: todayStr(), category: 'Bahan Baku', note: '', amount: '' })}
+                    className="flex items-center gap-1.5 rounded-full bg-[var(--red)] px-4 py-2.5 text-sm font-black text-white active:scale-95"
+                  >
+                    <Plus size={16} strokeWidth={3} /> Tambah Pengeluaran
+                  </button>
+                </div>
+                <div className="mt-2">{moneyListUI('out', expensesRange)}</div>
+              </div>
+              <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="flex-1 font-display text-xl font-black">Pemasukan Lain</h3>
+                  <button
+                    onClick={() => setMoneyForm({ kind: 'in', editingId: null, date: todayStr(), category: 'Penjualan Lain', note: '', amount: '' })}
+                    className="flex items-center gap-1.5 rounded-full bg-[var(--green)] px-4 py-2.5 text-sm font-black text-white active:scale-95"
+                  >
+                    <Plus size={16} strokeWidth={3} /> Tambah Pemasukan
+                  </button>
+                </div>
+                <p className="mt-1 text-[13px] font-semibold text-[var(--muted)]">
+                  Penjualan kasir {rangeLabel(keuRange).toLowerCase()} sudah otomatis masuk: {rp(pemasukanKasir)} dari {keuTrx.length} transaksi.
+                </p>
+                <div className="mt-2">{moneyListUI('in', incomesRange)}</div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ============ REKAP & BACKUP ============ */}
+        {!loading && tab === 'rekap' && activeEmployee && (
+          <section>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="min-w-[220px] flex-1">
+                <h2 className="font-display text-2xl font-black">Rekap &amp; Backup</h2>
+                <p className="mt-0.5 text-sm font-medium text-[var(--muted)]">Rekap penjualan per periode, lalu unduh sebagai file Excel untuk dibuka di Microsoft Excel atau Google Sheets.</p>
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <button
+                onClick={downloadRekap}
+                className="flex items-center gap-3 rounded-3xl bg-[var(--green)] p-5 text-left text-white shadow-lg shadow-green-900/20 active:scale-[0.99]"
+              >
+                <FileSpreadsheet size={34} className="shrink-0" />
+                <span>
+                  <span className="block text-lg font-black leading-tight">Download Rekap Excel</span>
+                  <span className="block text-[13px] font-semibold opacity-85">Periode: {rangeLabel(rekapRange)} — transaksi, per hari, terlaris, per pegawai, per metode</span>
+                </span>
+              </button>
+              <button
+                onClick={downloadBackup}
+                className="flex items-center gap-3 rounded-3xl bg-[var(--ink)] p-5 text-left text-white shadow-lg active:scale-[0.99]"
+              >
+                <Download size={34} className="shrink-0" />
+                <span>
+                  <span className="block text-lg font-black leading-tight">Download Backup Semua Data</span>
+                  <span className="block text-[13px] font-semibold opacity-85">Menu, semua transaksi, pegawai, pengeluaran &amp; pemasukan manual</span>
+                </span>
+              </button>
+            </div>
+
+            <div className="mt-5"><RangePicker value={rekapRange} onChange={setRekapRange} /></div>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-3xl bg-[var(--primary)] p-5 text-white shadow-lg shadow-orange-900/20">
+                <p className="text-sm font-bold opacity-85">Total pemasukan penjualan • {rangeLabel(rekapRange)}</p>
+                <p className="mt-1 font-display text-[clamp(26px,6vw,36px)] font-black leading-none">{rp(rekapTotal)}</p>
+              </div>
+              <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                <p className="text-sm font-bold text-[var(--muted)]">Total transaksi</p>
+                <p className="mt-1 font-display text-[clamp(26px,6vw,36px)] font-black leading-none">{rekapTrx.length}</p>
+              </div>
+              <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                <p className="text-sm font-bold text-[var(--muted)]">Rata-rata per transaksi</p>
+                <p className="mt-1 font-display text-[clamp(26px,6vw,36px)] font-black leading-none">
+                  {rp(rekapTrx.length ? Math.round(rekapTotal / rekapTrx.length) : 0)}
+                </p>
+              </div>
+            </div>
+
+            {rekapTrx.length === 0 ? (
+              <p className="py-12 text-center font-semibold text-[var(--muted)]">Belum ada penjualan pada periode ini.</p>
+            ) : (
+              <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+                <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                  <h3 className="font-display text-xl font-black">Penjualan per Hari</h3>
+                  <ul className="mt-3 divide-y divide-[var(--line)]">
+                    {rekapPerHari.map((d) => (
+                      <li key={d.date} className="flex items-center gap-2 py-2.5">
+                        <span className="flex-1 font-bold">{fmtTanggal(d.date)}</span>
+                        <span className="text-[13px] font-semibold text-[var(--muted)]">{d.count} transaksi</span>
+                        <span className="w-28 text-right font-display text-lg font-black text-[var(--primary)]">{rp(d.total)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                  <h3 className="font-display text-xl font-black">Menu Terlaris</h3>
+                  <ol className="mt-3 divide-y divide-[var(--line)]">
+                    {rekapTerlaris.map((m, i) => (
+                      <li key={m.name} className="flex items-center gap-2 py-2.5">
+                        <span className="min-w-0 flex-1 font-bold [overflow-wrap:anywhere]">{i + 1}. {m.name}</span>
+                        <span className="text-[13px] font-semibold text-[var(--muted)]">{m.qty}× terjual</span>
+                        <span className="w-28 text-right font-display text-lg font-black text-[var(--primary)]">{rp(m.omzet)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                  <h3 className="font-display text-xl font-black">Penjualan per Pegawai</h3>
+                  <ul className="mt-3 divide-y divide-[var(--line)]">
+                    {rekapPerPegawai.map((p) => (
+                      <li key={p.name} className="flex items-center gap-3 py-2.5">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface2)] font-display text-base font-black text-[var(--primary)]">
+                          {p.name.trim().charAt(0).toUpperCase() || '?'}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-bold">{p.name}</span>
+                          <span className="block text-[13px] font-semibold text-[var(--muted)]">{p.count} transaksi</span>
+                        </span>
+                        <span className="shrink-0 font-display text-lg font-black text-[var(--primary)]">{rp(p.total)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                  <h3 className="font-display text-xl font-black">Penjualan per Metode Bayar</h3>
+                  <ul className="mt-3 divide-y divide-[var(--line)]">
+                    {rekapPerMetode.map((p) => (
+                      <li key={p.method} className="flex items-center gap-2 py-2.5">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface2)] text-[var(--primary)]">
+                          {p.method === 'Tunai' ? <Banknote size={19} /> : p.method === 'QRIS' ? <QrCode size={19} /> : p.method === 'E-Wallet' ? <Wallet size={19} /> : <CreditCard size={19} />}
+                        </span>
+                        <span className="flex-1 font-bold">{p.method}</span>
+                        <span className="text-[13px] font-semibold text-[var(--muted)]">{p.count} transaksi</span>
+                        <span className="w-28 text-right font-display text-lg font-black text-[var(--primary)]">{rp(p.total)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+
+      {/* tombol keranjang melayang (HP) */}
+      {tab === 'kasir' && activeEmployee && cartCount > 0 && !showPay && !receipt && (
+        <button
+          onClick={() => document.getElementById('keranjang')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="fixed bottom-5 left-4 right-4 z-40 flex items-center justify-between rounded-2xl bg-[var(--ink)] px-5 py-4 font-black text-white shadow-2xl active:scale-[0.98] lg:hidden"
+        >
+          <span className="flex items-center gap-2"><ShoppingBasket size={20} /> {cartCount} item</span>
+          <span>{rp(total)} — Lihat Pesanan</span>
+        </button>
+      )}
+
+      {/* modal pengaturan kedai */}
+      {showSettings && (
+        <Modal onClose={() => setShowSettings(false)}>
+          <h2 className="font-display text-2xl font-black">Pengaturan / Profil Kedai</h2>
+          <p className="mt-1 text-sm font-medium text-[var(--muted)]">Nama, alamat, dan nomor HP kedai tampil di bagian atas aplikasi dan di struk pembayaran.</p>
+          <label className="mt-4 block"><span className={labelCls}>Nama kedai</span>
+            <input value={draftName} onChange={(e) => setDraftName(e.target.value)} className={inputCls} placeholder="KEDAI NR" /></label>
+          <label className="mt-3 block"><span className={labelCls}>Alamat kedai</span>
+            <input value={draftAlamat} onChange={(e) => setDraftAlamat(e.target.value)} className={inputCls} placeholder="Alamat belum diisi — ketik alamat kedai" /></label>
+          <label className="mt-3 block"><span className={labelCls}>Nomor HP kedai</span>
+            <input value={draftHp} onChange={(e) => setDraftHp(e.target.value)} className={inputCls} placeholder="Nomor HP belum diisi — ketik nomor HP kedai" inputMode="tel" autoComplete="tel" /></label>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button onClick={() => setShowSettings(false)} className="rounded-2xl border border-[var(--line)] py-3.5 font-black text-[var(--muted)] active:scale-[0.98]">Batal</button>
+            <button onClick={saveSettings} disabled={savingSettings} className="rounded-2xl bg-[var(--primary)] py-3.5 font-black text-white active:scale-[0.98] disabled:opacity-50">{savingSettings ? 'Menyimpan…' : 'Simpan'}</button>
+          </div>
+        </Modal>
+      )}
+
+      {/* modal pembayaran */}
+      {showPay && (
+        <Modal onClose={() => !paying && setShowPay(false)} wide>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-black">Pembayaran</h2>
+              <p className="text-sm font-semibold text-[var(--muted)]">{cartCount} item{activeEmployee ? ` • Kasir: ${activeEmployee.name}` : ''}</p>
+            </div>
+            <button onClick={() => setShowPay(false)} aria-label="Tutup" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface2)] active:scale-90"><X size={19} /></button>
+          </div>
+          <p className="mt-4 rounded-2xl bg-[var(--surface2)] py-4 text-center">
+            <span className="block text-sm font-bold text-[var(--muted)]">Total yang harus dibayar</span>
+            <span className="font-display text-[clamp(30px,8vw,42px)] font-black leading-tight text-[var(--primary)]">{rp(total)}</span>
+          </p>
+          <div className="mt-4 grid grid-cols-4 gap-2">
+            {([
+              { m: 'Tunai' as Metode, icon: Banknote },
+              { m: 'QRIS' as Metode, icon: QrCode },
+              { m: 'Debit/Kredit' as Metode, icon: CreditCard },
+              { m: 'E-Wallet' as Metode, icon: Wallet },
+            ]).map(({ m, icon: Icon }) => (
+              <button
+                key={m} onClick={() => setMethod(m)}
+                className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 px-1 py-3.5 text-[13px] font-black transition active:scale-95 ${
+                  method === m ? 'border-[var(--primary)] bg-[#fdf0e4] text-[var(--primary)]' : 'border-[var(--line)] text-[var(--muted)]'
+                }`}
+              >
+                <Icon size={24} /> {m}
+              </button>
+            ))}
+          </div>
+
+          {method === 'Tunai' ? (
+            <div className="mt-4">
+              <label className="block"><span className={labelCls}>Uang diterima</span>
+                <input
+                  value={cash ? digits(cash).toLocaleString('id-ID') : ''}
+                  onChange={(e) => setCash(e.target.value)}
+                  placeholder="0" inputMode="numeric"
+                  className="w-full rounded-2xl border border-[var(--line)] bg-white px-4 py-4 text-right font-display text-3xl font-black outline-none focus:border-[var(--primary)]"
+                /></label>
+              <div className="mt-2.5 grid grid-cols-5 gap-2">
+                {[10000, 20000, 50000, 100000].map((n) => (
+                  <button key={n} onClick={() => setCash(String(n))} className={`rounded-xl border py-3 text-sm font-black active:scale-95 ${cashNum === n ? 'border-[var(--primary)] bg-[#fdf0e4] text-[var(--primary)]' : 'border-[var(--line)] bg-white'}`}>
+                    {n / 1000}rb
+                  </button>
+                ))}
+                <button onClick={() => setCash(String(total))} className={`rounded-xl border py-3 text-sm font-black active:scale-95 ${cashNum === total && total > 0 ? 'border-[var(--primary)] bg-[#fdf0e4] text-[var(--primary)]' : 'border-[var(--line)] bg-white'}`}>
+                  Uang Pas
+                </button>
+              </div>
+              <p className={`mt-3 rounded-2xl px-4 py-3.5 text-center font-black ${cashNum >= total ? 'bg-[#e2f1e6] text-[var(--green)]' : 'bg-[#f6e3e1] text-[var(--red)]'}`}>
+                {cashNum === 0 ? 'Masukkan uang yang diterima' : cashNum >= total ? `Kembalian: ${rp(change)}` : `Kurang ${rp(total - cashNum)}`}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-4 rounded-2xl bg-[var(--surface2)] px-4 py-3.5 text-center text-sm font-bold text-[var(--muted)]">
+              {method === 'QRIS' ? 'Minta pelanggan memindai QRIS kedai, lalu konfirmasi setelah pembayaran masuk.' :
+               method === 'E-Wallet' ? 'Pastikan saldo e-wallet pelanggan sudah terkirim, lalu konfirmasi.' :
+               'Gesek / tempel kartu pelanggan di mesin EDC, lalu konfirmasi.'}
+            </p>
+          )}
+
+          <button
+            onClick={confirmPay} disabled={paying || (method === 'Tunai' && cashNum < total)}
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--green)] py-4 text-lg font-black text-white shadow-lg transition enabled:active:scale-[0.98] disabled:opacity-40"
+          >
+            <Check size={22} strokeWidth={3} /> {paying ? 'Menyimpan…' : 'Konfirmasi Bayar'}
+          </button>
+        </Modal>
+      )}
+
+      {/* modal struk setelah bayar */}
+      {receipt && (
+        <Modal onClose={() => setReceipt(null)}>
+          <h2 className="mb-1 text-center font-display text-2xl font-black">Pembayaran Berhasil</h2>
+          <div className="rounded-3xl bg-[var(--surface2)] p-3">
+            <Struk trx={receipt.trx} kedaiAlamat={kedaiAlamat} kedaiHp={kedaiHp} />
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button onClick={() => copyStruk(receipt.trx)} className="rounded-2xl border-2 border-[var(--line)] bg-white py-3.5 font-black active:scale-[0.98]">Salin Struk</button>
+            <button onClick={() => setReceipt(null)} className="rounded-2xl bg-[var(--primary)] py-3.5 font-black text-white active:scale-[0.98]">Transaksi Baru</button>
+          </div>
+        </Modal>
+      )}
+
+      {/* modal detail riwayat */}
+      {detailTrx && (
+        <Modal onClose={() => setDetailTrx(null)}>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-display text-2xl font-black">Detail Struk</h2>
+            <button onClick={() => setDetailTrx(null)} aria-label="Tutup" className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface2)] active:scale-90"><X size={19} /></button>
+          </div>
+          <div className="rounded-3xl bg-[var(--surface2)] p-3">
+            <Struk trx={detailTrx} kedaiAlamat={kedaiAlamat} kedaiHp={kedaiHp} />
+          </div>
+          <button onClick={() => copyStruk(detailTrx)} className="mt-4 w-full rounded-2xl border-2 border-[var(--line)] bg-white py-3.5 font-black active:scale-[0.98]">Salin Struk</button>
+        </Modal>
+      )}
+
+      {/* modal form menu */}
+      {menuForm && (
+        <Modal onClose={() => setMenuForm(null)} wide>
+          <h2 className="font-display text-2xl font-black">{menuForm.editing ? 'Edit Menu' : 'Tambah Menu'}</h2>
+          <div className="mt-4 flex items-center gap-4 rounded-3xl p-4" style={{ background: COLORS[menuForm.color] || COLORS.kunyit }}>
+            <span className="text-6xl leading-none" aria-hidden>{menuForm.emoji}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-lg font-black">{menuForm.name.trim() || 'Nama menu'}</span>
+              <span className="block font-display text-xl font-black text-[var(--primary)]">{rp(digits(menuForm.price))}</span>
+              <span className="block text-[13px] font-bold text-[var(--muted)]">Pratinjau kartu menu di kasir</span>
+            </span>
+          </div>
+          <label className="mt-4 block"><span className={labelCls}>Nama menu</span>
+            <input value={menuForm.name} onChange={(e) => setMenuForm({ ...menuForm, name: e.target.value })} className={inputCls} placeholder="mis. Pempek Kapal Selam" /></label>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <label className="block"><span className={labelCls}>Harga jual (Rp)</span>
+              <input
+                value={menuForm.price ? digits(menuForm.price).toLocaleString('id-ID') : ''}
+                onChange={(e) => setMenuForm({ ...menuForm, price: e.target.value })}
+                placeholder="15.000" inputMode="numeric" className={inputCls}
+              /></label>
+            <label className="block"><span className={labelCls}>Kategori</span>
+              <select value={menuForm.category} onChange={(e) => setMenuForm({ ...menuForm, category: e.target.value as Kategori })} className={inputCls}>
+                {KATEGORI.map((k) => <option key={k} value={k}>{k}</option>)}
+              </select></label>
+          </div>
+          <label className="mt-3 block"><span className={labelCls}>Harga modal / HPP per porsi (Rp, opsional — untuk hitung keuntungan kotor)</span>
+            <input
+              value={menuForm.cost ? digits(menuForm.cost).toLocaleString('id-ID') : ''}
+              onChange={(e) => setMenuForm({ ...menuForm, cost: e.target.value })}
+              placeholder="mis. 8.000 — boleh dikosongkan" inputMode="numeric" className={inputCls}
+            /></label>
+          <p className={`${labelCls} mt-4`}>Gambar produk</p>
+          <p className="mb-2 text-[13px] font-medium text-[var(--muted)]">Upload foto belum tersedia, jadi pilih gambar bawaan yang paling mirip produknya:</p>
+          <div className="flex flex-wrap gap-2">
+            {GAMBAR_PRODUK.map((g) => (
+              <button key={g} onClick={() => setMenuForm({ ...menuForm, emoji: g })} aria-label={`Gambar ${g}`}
+                className={`flex h-12 w-12 items-center justify-center rounded-2xl border-2 text-[26px] leading-none active:scale-90 ${menuForm.emoji === g ? 'border-[var(--primary)] bg-[#fdf0e4]' : 'border-[var(--line)] bg-white'}`}>
+                {g}
+              </button>
+            ))}
+          </div>
+          <p className={`${labelCls} mt-4`}>Warna latar kartu</p>
+          <div className="flex flex-wrap gap-2">
+            {COLOR_KEYS.map((k) => (
+              <button key={k} onClick={() => setMenuForm({ ...menuForm, color: k })} aria-label={`Warna ${k}`}
+                className={`h-11 w-11 rounded-full border-4 active:scale-90 ${menuForm.color === k ? 'border-[var(--primary)]' : 'border-transparent'}`}
+                style={{ background: COLORS[k] }} />
+            ))}
+          </div>
+          <button
+            onClick={() => setMenuForm({ ...menuForm, available: !menuForm.available })}
+            className={`mt-4 w-full rounded-2xl py-3.5 font-black active:scale-[0.98] ${menuForm.available ? 'bg-[#e2f1e6] text-[var(--green)]' : 'bg-[#f6e3e1] text-[var(--red)]'}`}
+          >
+            Status: {menuForm.available ? 'Tersedia' : 'Habis'} — ketuk untuk ubah
+          </button>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button onClick={() => setMenuForm(null)} className="rounded-2xl border border-[var(--line)] py-3.5 font-black text-[var(--muted)] active:scale-[0.98]">Batal</button>
+            <button onClick={saveMenuForm} disabled={savingMenu} className="rounded-2xl bg-[var(--primary)] py-3.5 font-black text-white active:scale-[0.98] disabled:opacity-50">
+              {savingMenu ? 'Menyimpan…' : 'Simpan Menu'}
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* konfirmasi hapus menu */}
+      {confirmDelete && (
+        <Modal onClose={() => setConfirmDelete(null)}>
+          <h2 className="font-display text-2xl font-black">Hapus menu ini?</h2>
+          <p className="mt-2 font-medium text-[var(--muted)]"><span className="font-bold text-[var(--ink)] [overflow-wrap:anywhere]">{confirmDelete.name}</span> akan hilang dari daftar menu kasir.</p>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button onClick={() => setConfirmDelete(null)} className="rounded-2xl border border-[var(--line)] py-3.5 font-black text-[var(--muted)] active:scale-[0.98]">Batal</button>
+            <button onClick={() => deleteMenu(confirmDelete)} className="rounded-2xl bg-[var(--red)] py-3.5 font-black text-white active:scale-[0.98]">Ya, Hapus</button>
+          </div>
+        </Modal>
+      )}
+
+      {/* modal form pegawai */}
+      {empForm && (
+        <Modal onClose={() => setEmpForm(null)}>
+          <h2 className="font-display text-2xl font-black">{empForm.editing ? 'Edit Pegawai' : 'Tambah Pegawai'}</h2>
+          <label className="mt-4 block"><span className={labelCls}>Nama pegawai</span>
+            <input value={empForm.name} onChange={(e) => setEmpForm({ ...empForm, name: e.target.value })} className={inputCls} placeholder="mis. Sari" /></label>
+          <label className="mt-3 block"><span className={labelCls}>Jabatan / peran</span>
+            <select value={empForm.role} onChange={(e) => setEmpForm({ ...empForm, role: e.target.value })} className={inputCls}>
+              {PERAN.map((r) => <option key={r} value={r}>{r}</option>)}
+              {!PERAN.includes(empForm.role) && <option value={empForm.role}>{empForm.role}</option>}
+            </select></label>
+          <button
+            onClick={() => setEmpForm({ ...empForm, active: !empForm.active })}
+            className={`mt-4 w-full rounded-2xl py-3.5 font-black active:scale-[0.98] ${empForm.active ? 'bg-[#e2f1e6] text-[var(--green)]' : 'bg-[#f6e3e1] text-[var(--red)]'}`}
+          >
+            Status: {empForm.active ? 'Aktif' : 'Nonaktif'} — ketuk untuk ubah
+          </button>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button onClick={() => setEmpForm(null)} className="rounded-2xl border border-[var(--line)] py-3.5 font-black text-[var(--muted)] active:scale-[0.98]">Batal</button>
+            <button onClick={saveEmpForm} disabled={savingEmp} className="rounded-2xl bg-[var(--primary)] py-3.5 font-black text-white active:scale-[0.98] disabled:opacity-50">
+              {savingEmp ? 'Menyimpan…' : 'Simpan Pegawai'}
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* konfirmasi hapus pegawai */}
+      {confirmDeleteEmp && (
+        <Modal onClose={() => setConfirmDeleteEmp(null)}>
+          <h2 className="font-display text-2xl font-black">Hapus pegawai ini?</h2>
+          <p className="mt-2 font-medium text-[var(--muted)]">
+            <span className="font-bold text-[var(--ink)] [overflow-wrap:anywhere]">{confirmDeleteEmp.name}</span> ({confirmDeleteEmp.role}) akan hilang dari daftar pegawai dan layar masuk. Riwayat transaksi atas namanya tetap tersimpan.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button onClick={() => setConfirmDeleteEmp(null)} className="rounded-2xl border border-[var(--line)] py-3.5 font-black text-[var(--muted)] active:scale-[0.98]">Batal</button>
+            <button onClick={() => deleteEmployee(confirmDeleteEmp)} className="rounded-2xl bg-[var(--red)] py-3.5 font-black text-white active:scale-[0.98]">Ya, Hapus</button>
+          </div>
+        </Modal>
+      )}
+
+      {/* modal form pemasukan / pengeluaran */}
+      {moneyForm && (
+        <Modal onClose={() => setMoneyForm(null)}>
+          <h2 className="font-display text-2xl font-black">
+            {moneyForm.editingId ? 'Edit' : 'Tambah'} {moneyForm.kind === 'in' ? 'Pemasukan' : 'Pengeluaran'}
+          </h2>
+          <label className="mt-4 block"><span className={labelCls}>Tanggal</span>
+            <input type="date" value={moneyForm.date} onChange={(e) => setMoneyForm({ ...moneyForm, date: e.target.value })} className={inputCls} /></label>
+          <label className="mt-3 block"><span className={labelCls}>Kategori</span>
+            <select value={moneyForm.category} onChange={(e) => setMoneyForm({ ...moneyForm, category: e.target.value })} className={inputCls}>
+              {(moneyForm.kind === 'in' ? KAT_PEMASUKAN : KAT_PENGELUARAN).map((k) => <option key={k} value={k}>{k}</option>)}
+              {!(moneyForm.kind === 'in' ? KAT_PEMASUKAN : KAT_PENGELUARAN).includes(moneyForm.category) &&
+                <option value={moneyForm.category}>{moneyForm.category}</option>}
+            </select></label>
+          <label className="mt-3 block"><span className={labelCls}>Keterangan</span>
+            <input
+              value={moneyForm.note} onChange={(e) => setMoneyForm({ ...moneyForm, note: e.target.value })}
+              className={inputCls}
+              placeholder={moneyForm.kind === 'in' ? 'mis. Pesanan pempek 100 pcs' : 'mis. Beli ikan & sagu'}
+            /></label>
+          <label className="mt-3 block"><span className={labelCls}>Jumlah (Rp)</span>
+            <input
+              value={moneyForm.amount ? digits(moneyForm.amount).toLocaleString('id-ID') : ''}
+              onChange={(e) => setMoneyForm({ ...moneyForm, amount: e.target.value })}
+              placeholder="50.000" inputMode="numeric"
+              className="w-full rounded-2xl border border-[var(--line)] bg-white px-4 py-3.5 text-right font-display text-2xl font-black outline-none focus:border-[var(--primary)]"
+            /></label>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button onClick={() => setMoneyForm(null)} className="rounded-2xl border border-[var(--line)] py-3.5 font-black text-[var(--muted)] active:scale-[0.98]">Batal</button>
+            <button
+              onClick={saveMoneyForm} disabled={savingMoney}
+              className={`rounded-2xl py-3.5 font-black text-white active:scale-[0.98] disabled:opacity-50 ${moneyForm.kind === 'in' ? 'bg-[var(--green)]' : 'bg-[var(--red)]'}`}
+            >
+              {savingMoney ? 'Menyimpan…' : 'Simpan'}
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* konfirmasi hapus pemasukan/pengeluaran */}
+      {confirmDeleteMoney && (
+        <Modal onClose={() => setConfirmDeleteMoney(null)}>
+          <h2 className="font-display text-2xl font-black">Hapus catatan ini?</h2>
+          <p className="mt-2 font-medium text-[var(--muted)]">
+            {confirmDeleteMoney.kind === 'in' ? 'Pemasukan' : 'Pengeluaran'}{' '}
+            <span className="font-bold text-[var(--ink)] [overflow-wrap:anywhere]">
+              {confirmDeleteMoney.rec.value.note || confirmDeleteMoney.rec.value.category}
+            </span>{' '}
+            sebesar <span className="font-bold text-[var(--ink)]">{rp(confirmDeleteMoney.rec.value.amount)}</span>{' '}
+            ({fmtTanggal(confirmDeleteMoney.rec.value.date)}) akan dihapus.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button onClick={() => setConfirmDeleteMoney(null)} className="rounded-2xl border border-[var(--line)] py-3.5 font-black text-[var(--muted)] active:scale-[0.98]">Batal</button>
+            <button onClick={() => deleteMoney(confirmDeleteMoney.kind, confirmDeleteMoney.rec)} className="rounded-2xl bg-[var(--red)] py-3.5 font-black text-white active:scale-[0.98]">Ya, Hapus</button>
+          </div>
+        </Modal>
+      )}
+
+      {toast && (
+        <div className="toast-in fixed bottom-24 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl bg-[var(--ink)] px-4 py-3.5 text-center text-sm font-bold text-white shadow-2xl lg:bottom-6">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+</script>
+</body></html>
