@@ -274,33 +274,16 @@ function jelaskanError(code: string, message: string): string {
 async function api(action: string, args: any) {
   try {
     const col = db.collection(args.collection);
-    if (action === 'records.list') {
-      const snap = await col.get();
+    if (action === 'records.list') { const snap = await col.get();
       const records = snap.docs.map((d: any) => ({ id: d.id, value: d.data().value, created_at: d.data().created_at }));
-      onApiSuccess?.();
-      return { records, next_cursor: null };
-    }
-    if (action === 'records.create') {
-      const ref = await col.add({ value: args.value, created_at: new Date().toISOString() });
-      onApiSuccess?.();
-      return { id: ref.id, value: args.value };
-    }
-    if (action === 'records.replace') {
-      await col.doc(args.id).set({ value: args.value, created_at: new Date().toISOString() });
-      onApiSuccess?.();
-      return { id: args.id, value: args.value };
-    }
-    if (action === 'records.delete') {
-      await col.doc(args.id).delete();
-      onApiSuccess?.();
-      return { id: args.id };
-    }
+      onApiSuccess?.(); return { records, next_cursor: null }; }
+    if (action === 'records.create') { const ref = await col.add({ value: args.value, created_at: new Date().toISOString() });
+      onApiSuccess?.(); return { id: ref.id, value: args.value }; }
+    if (action === 'records.replace') { await col.doc(args.id).set({ value: args.value, created_at: new Date().toISOString() });
+      onApiSuccess?.(); return { id: args.id, value: args.value }; }
+    if (action === 'records.delete') { await col.doc(args.id).delete(); onApiSuccess?.(); return { id: args.id }; }
     throw new Error('Aksi tidak dikenal: ' + action);
-  } catch (e: any) {
-    const err = new Error(e.message || String(e)) as ApiFailure;
-    err.code = e.code || 'unavailable';
-    throw err;
-  }
+  } catch (e: any) { const err = new Error(e.message || String(e)) as ApiFailure; err.code = e.code || 'unavailable'; throw err; }
 }
 
 /* muat SEMUA record dari penyimpanan online, berhalaman bila datanya banyak */
@@ -567,6 +550,9 @@ function App() {
   }>(null);
   const [savingEmp, setSavingEmp] = useState(false);
   const [confirmDeleteEmp, setConfirmDeleteEmp] = useState<Employee | null>(null);
+  const [confirmDeleteTrx, setConfirmDeleteTrx] = useState<Rec<TrxValue> | null>(null);
+  const [confirmDeleteAllTrx, setConfirmDeleteAllTrx] = useState(false);
+  const [deletingTrx, setDeletingTrx] = useState(false);
 
   const [moneyForm, setMoneyForm] = useState<null | {
     kind: 'in' | 'out'; editingId: string | null; date: string; category: string; note: string; amount: string;
@@ -1220,6 +1206,29 @@ function App() {
     showToast('File keuangan Excel diunduh.');
   };
 
+
+  const deleteTrx = async (rec: Rec<TrxValue>) => {
+    setDeletingTrx(true);
+    try {
+      if (!rec.id.startsWith('local-')) await api('records.delete', { collection: 'transactions', id: rec.id });
+      setTransactions((prev) => prev.filter((t) => t.id !== rec.id));
+      setConfirmDeleteTrx(null); setDetailTrx(null);
+      showToast('Riwayat transaksi dihapus.');
+    } catch (e) { showToast('Gagal menghapus riwayat. Coba lagi.'); }
+    setDeletingTrx(false);
+  };
+  const deleteAllTrx = async () => {
+    setDeletingTrx(true);
+    try {
+      for (const rec of transactions) {
+        if (!rec.id.startsWith('local-')) await api('records.delete', { collection: 'transactions', id: rec.id });
+      }
+      setTransactions([]); setConfirmDeleteAllTrx(false);
+      showToast('Semua riwayat transaksi dihapus.');
+    } catch (e) { showToast('Gagal menghapus semua riwayat. Coba lagi.'); }
+    setDeletingTrx(false);
+  };
+
   const judulTab = !activeEmployee && tab !== 'pegawai'
     ? 'Pilih Pegawai Bertugas'
     : tab === 'kasir' ? 'Kasir' : tab === 'riwayat' ? 'Riwayat Transaksi' : tab === 'menu' ? 'Kelola Menu'
@@ -1673,6 +1682,11 @@ function App() {
                   {mth}
                 </button>
               ))}
+              {transactions.length > 0 && (
+                <button onClick={() => setConfirmDeleteAllTrx(true)} className="ml-auto flex items-center gap-1.5 rounded-full bg-[#f6e3e1] px-3.5 py-2.5 text-sm font-black text-[var(--red)] active:scale-95">
+                  <Trash2 size={16} /> Hapus Semua Riwayat
+                </button>
+              )}
             </div>
 
             {trxTampil.length === 0 ? (
@@ -1680,10 +1694,10 @@ function App() {
             ) : (
               <ul className="mt-4 space-y-2.5">
                 {trxTampil.map((t) => (
-                  <li key={t.id}>
+                  <li key={t.id} className="flex items-stretch gap-2">
                     <button
                       onClick={() => setDetailTrx(t.value)}
-                      className="flex w-full items-center gap-3 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left shadow-sm transition active:scale-[0.99]"
+                      className="flex min-w-0 flex-1 items-center gap-3 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left shadow-sm transition active:scale-[0.99]"
                     >
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface2)] text-[var(--primary)]">
                         {t.value.method === 'Tunai' ? <Banknote size={21} /> : t.value.method === 'QRIS' ? <QrCode size={21} /> : t.value.method === 'E-Wallet' ? <Wallet size={21} /> : <CreditCard size={21} />}
@@ -1695,6 +1709,9 @@ function App() {
                         </span>
                       </span>
                       <span className="shrink-0 font-display text-lg font-black text-[var(--primary)]">{rp(t.value.total)}</span>
+                    </button>
+                    <button onClick={() => setConfirmDeleteTrx(t)} aria-label="Hapus riwayat ini" className="flex w-12 shrink-0 items-center justify-center rounded-3xl border border-[#f0c9c5] bg-[#fdf1f0] text-[var(--red)] active:scale-95">
+                      <Trash2 size={19} />
                     </button>
                   </li>
                 ))}
@@ -2254,6 +2271,33 @@ function App() {
             <button onClick={saveEmpForm} disabled={savingEmp} className="rounded-2xl bg-[var(--primary)] py-3.5 font-black text-white active:scale-[0.98] disabled:opacity-50">
               {savingEmp ? 'Menyimpan…' : 'Simpan Pegawai'}
             </button>
+          </div>
+        </Modal>
+      )}
+
+
+      {confirmDeleteTrx && (
+        <Modal onClose={() => setConfirmDeleteTrx(null)}>
+          <h2 className="font-display text-2xl font-black">Hapus riwayat ini?</h2>
+          <p className="mt-2 font-medium text-[var(--muted)]">
+            Transaksi <span className="font-bold text-[var(--ink)]">{confirmDeleteTrx.value.number}</span> sebesar{' '}
+            <span className="font-bold text-[var(--ink)]">{rp(confirmDeleteTrx.value.total)}</span> akan dihapus permanen dari riwayat, rekap, dan pemasukan.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button onClick={() => setConfirmDeleteTrx(null)} className="rounded-2xl border border-[var(--line)] py-3.5 font-black text-[var(--muted)] active:scale-[0.98]">Batal</button>
+            <button onClick={() => deleteTrx(confirmDeleteTrx)} disabled={deletingTrx} className="rounded-2xl bg-[var(--red)] py-3.5 font-black text-white active:scale-[0.98] disabled:opacity-50">{deletingTrx ? 'Menghapus…' : 'Ya, Hapus'}</button>
+          </div>
+        </Modal>
+      )}
+      {confirmDeleteAllTrx && (
+        <Modal onClose={() => setConfirmDeleteAllTrx(false)}>
+          <h2 className="font-display text-2xl font-black">Hapus semua riwayat?</h2>
+          <p className="mt-2 font-medium text-[var(--muted)]">
+            Semua <span className="font-bold text-[var(--ink)]">{transactions.length} transaksi</span> akan dihapus permanen dari riwayat, rekap, dan pemasukan. Menu, pegawai, dan pengeluaran tidak ikut terhapus.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button onClick={() => setConfirmDeleteAllTrx(false)} className="rounded-2xl border border-[var(--line)] py-3.5 font-black text-[var(--muted)] active:scale-[0.98]">Batal</button>
+            <button onClick={deleteAllTrx} disabled={deletingTrx} className="rounded-2xl bg-[var(--red)] py-3.5 font-black text-white active:scale-[0.98] disabled:opacity-50">{deletingTrx ? 'Menghapus…' : 'Ya, Hapus Semua'}</button>
           </div>
         </Modal>
       )}
